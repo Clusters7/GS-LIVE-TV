@@ -1,0 +1,1 @@
+{"name": "GS Live TV - GS Tech BD", "short_name": "GS Live TV", "start_url": "./", "display": "standalone", "background_color": "#e0f7ff", "theme_color": "#0284c7", "orientation": "any", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}, {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
