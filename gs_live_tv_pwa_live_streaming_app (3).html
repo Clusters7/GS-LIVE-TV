@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GS Live TV | Developed & Powered by GS Tech BD</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#0284c7">
+    <meta name="description" content="GS Live TV - Watch Bangladesh, Hindi, Cricket, Football, Animal, Discovery, Pakistani, English Movies & Cartoon Live TV channels on Mobile, Google TV & Desktop.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="GS Live TV">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <!-- Fonts: Hind Siliguri & Noto Sans Bengali for crisp Bengali + Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- HLS.js for Live M3U8 Streaming -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <!-- Font Awesome for crisp UI Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        gsBlue: '#003B8E',
+                        gsCyan: '#00A8E8',
+                        gsGreen: '#008E46',
+                        gsRed: '#E61E2A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Bright, Vibrant, Luminous Theme with Sky Blue, Mint Green & Sunny Gold Gradients */
+        body {
+            background: 
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.25) 0%, transparent 42%),
+                radial-gradient(circle at 88% 15%, rgba(52, 211, 153, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 50% 85%, rgba(251, 191, 36, 0.22) 0%, transparent 48%),
+                linear-gradient(135deg, #e0f7ff 0%, #ecfdf5 48%, #fffbeb 100%);
+            background-attachment: fixed;
+            color: #0f172a;
+            font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Crisp White Glassmorphic Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(255, 255, 255, 0.98);
+            box-shadow: 0 8px 24px -6px rgba(2, 132, 199, 0.14), 0 2px 6px -2px rgba(0, 0, 0, 0.04);
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 2px solid rgba(2, 132, 199, 0.16);
+        }
+
+        /* Google TV / Android TV Remote (D-Pad) High-Contrast Focus Ring */
+        [tabindex="0"]:focus,
+        button:focus,
+        input:focus,
+        select:focus,
+        textarea:focus,
+        a:focus {
+            outline: 3px solid #f59e0b !important;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 5px rgba(2, 132, 199, 0.22), 0 8px 18px -4px rgba(2, 132, 199, 0.25) !important;
+            z-index: 35;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        /* Dropdown Menu Panel */
+        .dropdown-menu {
+            transform-origin: top left;
+            animation: dropdownFade 0.16s ease-out;
+        }
+        @keyframes dropdownFade {
+            from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Custom subtle scrollbar for nested dropdown channel lists */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f0f9ff;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #7dd3fc;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+
+        /* Pulsing Live Dot Animation */
+        @keyframes pulseLive {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(230, 30, 42, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(230, 30, 42, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(230, 30, 42, 0); }
+        }
+        .live-dot {
+            animation: pulseLive 1.8s infinite;
+        }
+
+        /* Channel Card Hover & Active State */
+        .channel-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .channel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(2, 132, 199, 0.24);
+            border-color: #38bdf8;
+        }
+        .channel-card.active-channel {
+            border: 2.5px solid #0284c7;
+            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+            box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.32);
+        }
+
+        /* Video Container Aspect Ratio */
+        .video-wrapper {
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #0c4a6e 0%, #0369a1 100%);
+        }
+        .theater-mode .video-wrapper {
+            max-height: 78vh;
+            width: 100%;
+        }
+
+        /* Toast Notification */
+        #toastContainer {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="glass-header sticky top-0 z-40 w-full shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+            
+            <!-- Brand Logo (Custom Inline SVG inspired by GS Tech BD) -->
+            <div class="flex items-center gap-2.5 cursor-pointer rounded-xl p-1" tabindex="0" onclick="resetToHome()" onkeydown="if(event.key==='Enter') resetToHome()" aria-label="GS Live TV Home">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 flex-shrink-0 bg-white rounded-xl shadow-sm border border-sky-200 flex items-center justify-center p-1">
+                    <svg viewBox="0 0 120 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="gsBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#002366"/>
+                                <stop offset="55%" stop-color="#0052CC"/>
+                                <stop offset="100%" stop-color="#00B4D8"/>
+                            </linearGradient>
+                            <linearGradient id="gsCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0077B6"/>
+                                <stop offset="100%" stop-color="#00D4FF"/>
+                            </linearGradient>
+                            <linearGradient id="gsLeafGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#006A4E"/>
+                                <stop offset="100%" stop-color="#10B981"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Stylized G -->
+                        <path d="M58 14 C34 10, 12 24, 10 48 C8 70, 26 84, 48 80 C58 78, 64 72, 66 64 L66 48 L44 48 L44 58 L54 58 C52 66, 44 70, 36 68 C25 65, 22 54, 24 44 C27 32, 40 24, 58 26 C64 20, 68 15, 58 14 Z" fill="url(#gsBlueGrad)"/>
+                        <!-- Stylized S -->
+                        <path d="M104 22 L76 22 C66 22, 62 29, 64 38 C66 46, 74 48, 84 50 C92 52, 95 55, 93 60 C91 64, 84 65, 72 65 L68 75 C86 77, 102 72, 105 58 C108 46, 98 41, 86 38 C78 36, 76 34, 78 31 C80 28, 88 28, 100 29 Z" fill="url(#gsCyanGrad)"/>
+                        <!-- Wave & Emerald Leaf -->
+                        <path d="M22 86 C42 94, 58 74, 76 68 C88 64, 100 66, 112 56 C106 78, 88 92, 66 90 C54 89, 44 96, 22 86 Z" fill="url(#gsLeafGrad)"/>
+                        <!-- Bangladesh Red Circle inside Leaf -->
+                        <circle cx="84" cy="76" r="8.5" fill="#E61E2A"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-blue-900 via-sky-600 to-emerald-600 bg-clip-text text-transparent">
+                            GS Live TV
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600 border border-red-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-600 live-dot"></span> LIVE
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs font-bold text-sky-700">GS TECH BD • PWA</p>
+                </div>
+            </div>
+
+            <!-- Search Bar (Desktop & Tablet) -->
+            <div class="hidden md:flex flex-1 max-w-md relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500"></i>
+                <input type="text" id="desktopSearch" placeholder="চ্যানেল খুঁজুন (যেমন: Somoy, Star Plus, T Sports, Cartoon)..." 
+                    class="w-full pl-10 pr-4 py-2 rounded-full bg-sky-50/90 border border-sky-200 text-sm font-medium text-slate-800 placeholder-slate-400 focus:bg-white transition"
+                    oninput="handleSearch(this.value)">
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Import M3U Button -->
+                <button onclick="openModal('m3uModal')" tabindex="0"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-200 transition">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">M3U / চ্যানেল যোগ</span>
+                </button>
+
+                <!-- Install PWA Button -->
+                <button id="installPwaBtn" onclick="handlePwaInstall()" tabindex="0"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-sky-200 transition">
+                    <i class="fa-solid fa-download"></i>
+                    <span class="hidden sm:inline">অ্যাপ ইনস্টল</span>
+                </button>
+
+                <!-- PWA Info / TV Help Button -->
+                <button onclick="openModal('pwaModal')" tabindex="0" title="PWA & Google TV Guide"
+                    class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-sky-200 text-sky-700 hover:bg-sky-50 flex items-center justify-center shadow-sm transition">
+                    <i class="fa-solid fa-tv"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Search Bar -->
+        <div class="md:hidden px-3 pb-2.5">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-500 text-sm"></i>
+                <input type="text" id="mobileSearch" placeholder="চ্যানেল খুঁজুন (BTV, Star, Cricket, Cartoon)..." 
+                    class="w-full pl-9 pr-4 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sm text-slate-800 placeholder-slate-400 focus:bg-white"
+                    oninput="handleSearch(this.value)">
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== TWO-LEVEL DROPDOWN CATEGORY NAVIGATION BAR ==================== -->
+    <nav aria-label="Channel Categories" class="relative z-30 bg-white/90 backdrop-blur-md border-b border-sky-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+            <div id="categoryDropdownBar" class="flex flex-wrap items-center gap-2">
+                <!-- Populated dynamically by JS with Two-Level Nested Dropdowns -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main id="mainContainer" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-5">
+
+        <!-- TOP SECTION: FEATURED LIVE PLAYER + QUICK PLAY SIDEBAR -->
+        <section id="playerSection" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            
+            <!-- Video Player Card -->
+            <div id="playerCol" class="lg:col-span-8 glass-card rounded-3xl overflow-hidden p-2 sm:p-3">
+                <div class="video-wrapper relative rounded-2xl overflow-hidden shadow-inner group">
+                    <video id="liveVideo" class="w-full h-full object-contain bg-slate-900" playsinline controls autoplay></video>
+                    
+                    <!-- Top-Left Live Badge -->
+                    <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
+                        <span class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-600/95 text-white text-xs font-bold shadow-lg">
+                            <span class="w-2 h-2 rounded-full bg-white live-dot"></span>
+                            LIVE
+                        </span>
+                        <span id="playerChannelBadge" class="px-3 py-1 rounded-full bg-white/95 backdrop-blur text-slate-900 text-xs font-bold shadow-md">
+                            লোড হচ্ছে...
+                        </span>
+                    </div>
+
+                    <!-- Loading Spinner Overlay -->
+                    <div id="playerLoader" class="hidden absolute inset-0 bg-sky-950/60 backdrop-blur-sm flex flex-col items-center justify-center text-white z-10">
+                        <div class="w-12 h-12 border-4 border-sky-300 border-t-white rounded-full animate-spin mb-3"></div>
+                        <p class="text-sm font-semibold">স্ট্রিম কানেক্ট হচ্ছে...</p>
+                    </div>
+
+                    <!-- Smart Error / Fallback Overlay -->
+                    <div id="playerErrorOverlay" class="hidden absolute inset-0 bg-gradient-to-br from-sky-900/95 to-blue-950/95 backdrop-blur-md flex flex-col items-center justify-center text-center p-4 sm:p-6 text-white z-20">
+                        <div class="w-14 h-14 rounded-full bg-amber-400/20 border-2 border-amber-300 flex items-center justify-center mb-3">
+                            <i class="fa-solid fa-satellite-dish text-2xl text-amber-300"></i>
+                        </div>
+                        <h3 class="text-base sm:text-lg font-bold mb-1">এই চ্যানেলের পাবলিক লিংকটি এখন অফলাইন বা জিও-ব্লকড</h3>
+                        <p id="errorChannelName" class="text-xs sm:text-sm text-sky-200 max-w-md mb-4">
+                            আপনি নিচের বাটনে ক্লিক করে ব্যাকআপ HD লাইভ স্ট্রিম চালাতে পারেন অথবা আপনার নিজের M3U8 লিংক সেট করতে পারেন।
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center gap-2.5">
+                            <button onclick="playBackupDemo()" tabindex="0"
+                                class="px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-play"></i> ব্যাকআপ স্ট্রিম চালান (Backup HD)
+                            </button>
+                            <button onclick="openEditCurrentChannel()" tabindex="0"
+                                class="px-4 py-2 rounded-full bg-white text-sky-800 hover:bg-sky-50 text-xs sm:text-sm font-bold shadow-lg flex items-center gap-2">
+                                <i class="fa-solid fa-pen-to-square"></i> M3U8 লিংক পরিবর্তন করুন
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Player Control Bar -->
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div id="nowPlayingLogo" class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 border border-sky-200 flex items-center justify-center text-white font-extrabold text-xs flex-shrink-0 shadow-sm">
+                            TV
+                        </div>
+                        <div class="min-w-0">
+                            <h2 id="nowPlayingTitle" class="text-base sm:text-lg font-extrabold text-slate-900 truncate">চ্যানেল নির্বাচন করুন</h2>
+                            <p id="nowPlayingCategory" class="text-xs font-semibold text-sky-700 truncate">GS Live TV • HD Stream</p>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Player Actions -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <!-- Prev / Play-Pause / Next Channel -->
+                        <button onclick="playPrevChannel()" tabindex="0" title="আগের চ্যানেল (Previous)"
+                            class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button id="playPauseBtn" onclick="togglePlayPause()" tabindex="0" title="Play / Pause"
+                            class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold transition">
+                            <i id="playPauseIcon" class="fa-solid fa-pause"></i>
+                        </button>
+                        <button onclick="playNextChannel()" tabindex="0" title="পরের চ্যানেল (Next)"
+                            class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+
+                        <!-- Volume Mute Toggle -->
+                        <button onclick="toggleMute()" tabindex="0" title="Mute / Unmute"
+                            class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold transition">
+                            <i id="volumeIcon" class="fa-solid fa-volume-high"></i>
+                        </button>
+
+                        <!-- Reload Stream -->
+                        <button onclick="reloadCurrentStream()" tabindex="0" title="স্ট্রিম রিলোড করুন"
+                            class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+
+                        <!-- Server Switcher -->
+                        <select id="serverSelect" onchange="switchServer(this.value)" tabindex="0" aria-label="Switch Server"
+                            class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 cursor-pointer">
+                            <option value="primary">সার্ভার ১ (Primary)</option>
+                            <option value="backup1">সার্ভার ২ (Backup HD)</option>
+                            <option value="backup2">সার্ভার ৩ (Apple HD)</option>
+                            <option value="backup3">সার্ভার ৪ (Live News)</option>
+                        </select>
+
+                        <!-- Favorite Toggle -->
+                        <button id="favToggleBtn" onclick="toggleCurrentFavorite()" tabindex="0" title="পছন্দের তালিকায় রাখুন"
+                            class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold flex items-center gap-1 transition">
+                            <i id="favIcon" class="fa-regular fa-star"></i>
+                            <span class="hidden sm:inline">পছন্দ</span>
+                        </button>
+
+                        <!-- Copy Stream URL -->
+                        <button onclick="copyCurrentStreamUrl()" tabindex="0" title="স্ট্রিম লিংক কপি করুন"
+                            class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition">
+                            <i class="fa-solid fa-link"></i>
+                        </button>
+
+                        <!-- Fullscreen -->
+                        <button onclick="toggleFullscreen()" tabindex="0" title="ফুলস্ক্রিন"
+                            class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold shadow-sm flex items-center gap-1 transition">
+                            <i class="fa-solid fa-expand"></i>
+                            <span class="hidden sm:inline">ফুলস্ক্রিন</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side Panel: Status & Quick Play -->
+            <div id="sidePanelCol" class="lg:col-span-4 space-y-3">
+                <!-- Bright Welcome / Status Card -->
+                <div class="glass-card rounded-3xl p-4 bg-gradient-to-br from-white/95 via-sky-50/90 to-emerald-50/90">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-sky-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> স্মার্ট টিভি ও মোবাইল রেডি
+                        </span>
+                        <span id="totalChannelCount" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                            ০ চ্যানেল
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <strong>GS Live TV</strong>-তে স্বাগতম! উপরের যেকোনো <strong>ড্রপ-ডাউন</strong> খুলে সাব-ক্যাটাগরিতে ক্লিক করলেই ভেতরে চ্যানেল লিস্ট খুলে যাবে। গুগল টিভি রিমোটের <strong>▲▼◄►</strong> ও <strong>OK</strong> দিয়ে সহজেই চালান।
+                    </p>
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-sky-100 text-[11px] font-bold text-sky-700 shadow-sm"><i class="fa-solid fa-mobile-screen mr-1"></i>Mobile</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-100 text-[11px] font-bold text-emerald-700 shadow-sm"><i class="fa-solid fa-tv mr-1"></i>Google TV</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-100 text-[11px] font-bold text-amber-700 shadow-sm"><i class="fa-solid fa-desktop mr-1"></i>Desktop</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-purple-100 text-[11px] font-bold text-purple-700 shadow-sm"><i class="fa-solid fa-globe mr-1"></i>PWA</span>
+                    </div>
+                </div>
+
+                <!-- Quick Channel Switcher (Popular / Active Category) -->
+                <div class="glass-card rounded-3xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-fire text-orange-500"></i> জনপ্রিয় চ্যানেল (Quick Play)
+                        </h3>
+                        <span id="quickPlayBadge" class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-100">
+                            লাইভ
+                        </span>
+                    </div>
+                    <div id="quickPlayList" class="space-y-2 max-h-64 overflow-y-auto custom-scroll pr-1">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ACTIVE FILTER HEADER & CHANNEL GRID ==================== -->
+        <section class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white/85 backdrop-blur px-4 py-2.5 rounded-2xl border border-sky-100 shadow-sm">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <i class="fa-solid fa-tv text-sky-600"></i>
+                    <h2 id="activeFilterTitle" class="text-sm sm:text-base font-extrabold text-slate-900">সব চ্যানেল</h2>
+                    <span id="activeSubBadge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="filteredCountBadge" class="text-xs font-bold text-sky-800 bg-sky-100 px-3 py-1 rounded-full">
+                        ০টি চ্যানেল
+                    </span>
+                    <button id="clearFilterBtn" onclick="resetToHome()" tabindex="0"
+                        class="hidden px-3 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>সব দেখুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Channel Grid -->
+            <div id="channelGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+                <!-- Populated dynamically by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="hidden glass-card rounded-3xl p-8 text-center">
+                <div class="w-16 h-16 mx-auto rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mb-3">
+                    <i class="fa-solid fa-tv text-2xl"></i>
+                </div>
+                <h3 class="text-base font-extrabold text-slate-800 mb-1">কোনো চ্যানেল পাওয়া যায়নি</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mb-4">অন্য ক্যাটাগরি নির্বাচন করুন অথবা M3U ইমপোর্টার দিয়ে নতুন চ্যানেল যোগ করুন।</p>
+                <button onclick="resetToHome()" tabindex="0"
+                    class="px-5 py-2 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs sm:text-sm font-bold shadow">
+                    সব চ্যানেল দেখুন
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-8 bg-white/90 backdrop-blur-md border-t-2 border-sky-200/80 py-5 px-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-800 via-sky-500 to-emerald-500 text-white font-extrabold text-xs flex items-center justify-center shadow">GS</span>
+                <div>
+                    <p class="text-xs sm:text-sm font-extrabold text-slate-800">Developed and Powered by <span class="text-sky-700">GS Tech BD</span></p>
+                    <p class="text-[11px] sm:text-xs font-semibold text-slate-600">
+                        Email: <a href="mailto:tt.physics9899@gmail.com" class="text-sky-600 hover:underline">tt.physics9899@gmail.com</a>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
+                <span>GS Live TV • PWA Ready</span>
+                <span>•</span>
+                <button onclick="openModal('pwaModal')" class="text-sky-600 hover:underline">Google TV গাইড</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: UPGRADED M3U IMPORTER & CUSTOM CHANNEL ==================== -->
+    <div id="m3uModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-sky-200">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-600"></i> উন্নত M3U ইমপোর্টার ও চ্যানেল ম্যানেজার
+                    </h3>
+                    <p class="text-xs text-slate-500">টেক্সট পেস্ট, ফাইল আপলোড বা URL দিয়ে মুহূর্তেই চ্যানেল যোগ করুন</p>
+                </div>
+                <button onclick="closeModal('m3uModal')" tabindex="0" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 4 Tabs -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-4 bg-sky-50 p-1.5 rounded-2xl border border-sky-100">
+                <button onclick="switchM3uTab('paste')" id="tabPaste" tabindex="0" class="py-2 px-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition">
+                    <i class="fa-solid fa-paste mr-1"></i>টেক্সট পেস্ট
+                </button>
+                <button onclick="switchM3uTab('file')" id="tabFile" tabindex="0" class="py-2 px-2 rounded-xl text-xs font-bold text-sky-800 hover:bg-white transition">
+                    <i class="fa-solid fa-file-arrow-up mr-1"></i>ফাইল আপলোড
+                </button>
+                <button onclick="switchM3uTab('url')" id="tabUrl" tabindex="0" class="py-2 px-2 rounded-xl text-xs font-bold text-sky-800 hover:bg-white transition">
+                    <i class="fa-solid fa-link mr-1"></i>লিঙ্ক (URL)
+                </button>
+                <button onclick="switchM3uTab('single')" id="tabSingle" tabindex="0" class="py-2 px-2 rounded-xl text-xs font-bold text-sky-800 hover:bg-white transition">
+                    <i class="fa-solid fa-plus mr-1"></i>একটি চ্যানেল
+                </button>
+            </div>
+
+            <!-- TAB 1: DIRECT TEXT PASTE -->
+            <div id="panelPaste" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label class="text-xs font-bold text-slate-700">M3U / M3U8 কোড অথবা সরাসরি স্ট্রিম লিংক পেস্ট করুন:</label>
+                    <button type="button" onclick="loadSampleM3u()" tabindex="0"
+                        class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[11px] font-bold transition">
+                        <i class="fa-solid fa-flask mr-1"></i>স্যাম্পল M3U লোড করুন
+                    </button>
+                </div>
+                <textarea id="m3uRawText" rows="7" placeholder="#EXTM3U&#10;#EXTINF:-1 tvg-name=&quot;Somoy TV&quot; group-title=&quot;Bangladesh&quot;,Somoy TV Live&#10;https://example.com/live/stream.m3u8&#10;&#10;অথবা সরাসরি শুধু .m3u8 / .mp4 লিংক পেস্ট করুন..."
+                    class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-sky-200 bg-sky-50/40 focus:bg-white text-xs font-mono text-slate-800"></textarea>
+
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer select-none">
+                    <input type="checkbox" id="autoSwitchImported" checked class="w-4 h-4 rounded accent-sky-600">
+                    ইমপোর্ট করার পর সরাসরি "ইমপোর্টেড" ট্যাবে নতুন চ্যানেলগুলো দেখাও
+                </label>
+
+                <button type="button" onclick="importFromPasteBox()" tabindex="0"
+                    class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-sm shadow-md transition">
+                    <i class="fa-solid fa-file-import mr-1.5"></i> ইমপোর্ট করুন
+                </button>
+            </div>
+
+            <!-- TAB 2: FILE UPLOAD (.m3u / .m3u8 / .txt) -->
+            <div id="panelFile" class="hidden space-y-3">
+                <div id="dropZone"
+                    class="border-2 border-dashed border-sky-300 bg-sky-50/60 hover:bg-sky-100/60 rounded-2xl p-6 text-center transition cursor-pointer"
+                    onclick="document.getElementById('m3uFileInput').click()">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-sky-500 mb-2"></i>
+                    <p class="text-sm font-extrabold text-slate-800">এখানে .m3u, .m3u8 বা .txt ফাইল ড্র্যাগ করে ছাড়ুন</p>
+                    <p class="text-xs text-slate-500 mt-1 mb-3">অথবা ডিভাইস থেকে ফাইল সিলেক্ট করতে নিচের বাটনে ক্লিক করুন</p>
+                    <span class="inline-block px-4 py-1.5 rounded-full bg-sky-600 text-white text-xs font-bold shadow">ফাইল ব্রাউজ করুন</span>
+                    <input type="file" id="m3uFileInput" accept=".m3u,.m3u8,.txt,text/plain" class="hidden" onchange="handleLocalM3uFile(event)">
+                </div>
+                <p class="text-[11px] text-slate-500 text-center">
+                    <i class="fa-solid fa-circle-info text-sky-500 mr-1"></i>মোবাইলে ফাইল `.txt` হিসেবে সেভ হলেও সেটি নির্ভুলভাবে ইমপোর্ট হবে।
+                </p>
+            </div>
+
+            <!-- TAB 3: URL FETCH WITH CORS FALLBACK & PRESET CHIPS -->
+            <div id="panelUrl" class="hidden space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">M3U প্লেলিস্ট URL দিন:</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="m3uUrlInput" placeholder="https://iptv-org.github.io/iptv/countries/bd.m3u"
+                            class="flex-1 px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-xs sm:text-sm">
+                        <button type="button" id="urlFetchBtn" onclick="fetchM3uFromUrl()" tabindex="0"
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-xs font-bold shadow whitespace-nowrap">
+                            <i class="fa-solid fa-download mr-1"></i>লোড করুন
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick-Fill IPTV-org Preset Chips -->
+                <div>
+                    <p class="text-[11px] font-bold text-slate-600 mb-1.5">কুইক প্লেলিস্ট (ক্লিক করে লিংক বসান):</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/countries/bd.m3u')" class="px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-bold">বাংলাদেশ (bd.m3u)</button>
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/countries/in.m3u')" class="px-2.5 py-1 rounded-full bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 text-[11px] font-bold">ভারত (in.m3u)</button>
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/countries/pk.m3u')" class="px-2.5 py-1 rounded-full bg-green-50 hover:bg-green-100 border border-green-200 text-green-800 text-[11px] font-bold">পাকিস্তান (pk.m3u)</button>
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/categories/sports.m3u')" class="px-2.5 py-1 rounded-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[11px] font-bold">খেলাধুলা (sports.m3u)</button>
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/categories/kids.m3u')" class="px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold">কার্টুন (kids.m3u)</button>
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/categories/movies.m3u')" class="px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-[11px] font-bold">মুভি (movies.m3u)</button>
+                        <button type="button" onclick="fillPresetUrl('https://iptv-org.github.io/iptv/categories/documentary.m3u')" class="px-2.5 py-1 rounded-full bg-cyan-50 hover:bg-cyan-100 border border-cyan-200 text-cyan-800 text-[11px] font-bold">ডকুমেন্টারি</button>
+                    </div>
+                </div>
+
+                <!-- Live Fetch Status Box -->
+                <div id="urlFetchStatus" class="hidden p-3 rounded-xl text-xs font-bold border"></div>
+            </div>
+
+            <!-- TAB 4: SINGLE CHANNEL FORM -->
+            <form id="panelSingle" onsubmit="saveSingleChannel(event)" class="hidden space-y-3">
+                <input type="hidden" id="editChannelId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">চ্যানেলের নাম (Channel Name) *</label>
+                    <input type="text" id="chName" required placeholder="যেমন: BTV World HD" class="w-full px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">ক্যাটাগরি</label>
+                        <select id="chCategory" onchange="populateSubCategorySelect()" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-sm">
+                            <option value="bd">বাংলাদেশ</option>
+                            <option value="hindi">হিন্দি</option>
+                            <option value="sports">খেলাধুলা</option>
+                            <option value="cartoon">কার্টুন</option>
+                            <option value="discovery">ডিস্কভারি ও অ্যানিমেল</option>
+                            <option value="movies">ইংরেজি মুভি</option>
+                            <option value="pakistan">পাকিস্তানী</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">সাব-ক্যাটাগরি</label>
+                        <select id="chSubCategory" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-sm">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">M3U8 / MP4 স্ট্রিম লিংক *</label>
+                        <input type="url" id="chUrl" required placeholder="https://example.com/live/stream.m3u8" class="w-full px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">শর্ট ব্যাজ (ঐচ্ছিক)</label>
+                        <input type="text" id="chLogo" placeholder="যেমন: BTV" class="w-full px-3 py-2 rounded-xl border border-sky-200 bg-sky-50/50 text-sm">
+                    </div>
+                </div>
+                <button type="submit" tabindex="0" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-sm shadow-md hover:opacity-95">
+                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> চ্যানেল সেভ করুন
+                </button>
+            </form>
+
+            <!-- Modal Footer Actions -->
+            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <span id="modalImportedCount" class="text-xs font-bold text-slate-500">ইমপোর্টেড চ্যানেল: ০টি</span>
+                <button type="button" onclick="clearImportedChannels()" tabindex="0"
+                    class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-trash-can mr-1"></i>ইমপোর্টেড চ্যানেল মুছুন
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: PWA SETUP & GOOGLE TV GUIDE ==================== -->
+    <div id="pwaModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border-2 border-sky-200">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-rocket text-sky-600"></i> PWA সেটআপ ও Google TV গাইড
+                </h3>
+                <button onclick="closeModal('pwaModal')" tabindex="0" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-red-100 text-slate-600 hover:text-red-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm text-slate-700">
+                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+                    <h4 class="font-extrabold text-sky-800 mb-1"><i class="fa-solid fa-mobile-screen mr-1.5"></i>মোবাইল ও ডেস্কটপে ইনস্টল</h4>
+                    <p>ব্রাউজারের মেনু থেকে <strong>"Add to Home Screen"</strong> বা উপরের <strong>"অ্যাপ ইনস্টল"</strong> বাটনে ক্লিক করে এটিকে সরাসরি অ্যাপ হিসেবে ইনস্টল করতে পারবেন।</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <h4 class="font-extrabold text-emerald-800 mb-1"><i class="fa-solid fa-tv mr-1.5"></i>গুগল টিভি (Google TV / Android TV)</h4>
+                    <p>রিমোটের <strong>Up / Down / Left / Right (D-Pad)</strong> দিয়ে যেকোনো ড্রপ-ডাউন মেনু বা চ্যানেলে যান এবং <strong>OK / Enter</strong> চাপুন। সাব-ক্যাটাগরির ভেতরের চ্যানেল লিস্ট খুলতে <strong>Enter</strong> বা <strong>ArrowRight</strong> চাপুন।</p>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                    <h4 class="font-extrabold text-amber-800"><i class="fa-solid fa-code mr-1.5"></i>নিজস্ব ডোমেইনে হোস্টিং (PWA Files)</h4>
+                    <p class="text-xs">GitHub Pages, Netlify বা নিজের ওয়েবসাইটে হোস্ট করার জন্য <code>manifest.json</code> এবং <code>sw.js</code> ডাউনলোড করুন:</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="downloadPwaFile('manifest')" tabindex="0" class="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-bold shadow-sm">
+                            <i class="fa-solid fa-download mr-1"></i> manifest.json
+                        </button>
+                        <button onclick="downloadPwaFile('sw')" tabindex="0" class="px-3 py-1.5 rounded-xl bg-sky-600 text-white text-xs font-bold shadow-sm">
+                            <i class="fa-solid fa-download mr-1"></i> sw.js
+                        </button>
+                        <button onclick="copyEmail()" tabindex="0" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">
+                            <i class="fa-solid fa-copy mr-1"></i> সাপোর্ট ইমেইল কপি
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        /* =========================================================
+           1. RELIABLE PUBLIC / DEMO HLS STREAMS (M3U8)
+           ========================================================= */
+        const STREAM_SOURCES = {
+            mux: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+            apple: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+            news: "https://live-hls-web-aje.getaj.net/AJE/01.m3u8",
+            sintel: "https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8",
+            redbull: "https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"
+        };
+
+        /* =========================================================
+           2. TWO-LEVEL DROPDOWN CATEGORY & SUB-CATEGORY STRUCTURE
+           ========================================================= */
+        const NAV_CATEGORIES = [
+            {
+                id: 'all',
+                label: 'সব চ্যানেল',
+                icon: 'fa-border-all',
+                gradient: 'from-sky-500 to-blue-600',
+                type: 'direct'
+            },
+            {
+                id: 'bd',
+                label: 'বাংলাদেশ',
+                icon: 'fa-flag',
+                gradient: 'from-emerald-500 to-green-600',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব বাংলাদেশী দেখুন' },
+                    { id: 'bd-news', label: 'নিউজ / সংবাদ' },
+                    { id: 'bd-ent', label: 'বিনোদন / এন্টারটেইনমেন্ট' },
+                    { id: 'bd-music', label: 'মুভি ও মিউজিক' },
+                    { id: 'bd-islamic', label: 'ইসলামিক ও অন্যান্য' }
+                ]
+            },
+            {
+                id: 'hindi',
+                label: 'হিন্দি',
+                icon: 'fa-tv',
+                gradient: 'from-orange-500 to-amber-600',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব হিন্দি দেখুন' },
+                    { id: 'hi-ent', label: 'বিনোদন ও সিরিয়াল' },
+                    { id: 'hi-movies', label: 'হিন্দি মুভি' },
+                    { id: 'hi-news', label: 'হিন্দি নিউজ' },
+                    { id: 'hi-music', label: 'মিউজিক' }
+                ]
+            },
+            {
+                id: 'sports',
+                label: 'খেলাধুলা',
+                icon: 'fa-trophy',
+                gradient: 'from-teal-500 to-emerald-600',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব খেলাধুলা দেখুন' },
+                    { id: 'sp-cricket', label: 'ক্রিকেট লাইভ' },
+                    { id: 'sp-football', label: 'ফুটবল লাইভ' },
+                    { id: 'sp-other', label: 'অন্যান্য স্পোর্টস' }
+                ]
+            },
+            {
+                id: 'cartoon',
+                label: 'কার্টুন',
+                icon: 'fa-face-smile-wink',
+                gradient: 'from-amber-400 to-orange-500',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব কার্টুন দেখুন' },
+                    { id: 'ct-bangla', label: 'বাংলা কার্টুন' },
+                    { id: 'ct-hindi', label: 'হিন্দি কার্টুন' },
+                    { id: 'ct-english', label: 'ইংরেজি কার্টুন' }
+                ]
+            },
+            {
+                id: 'discovery',
+                label: 'ডিস্কভারি ও অ্যানিমেল',
+                icon: 'fa-paw',
+                gradient: 'from-cyan-500 to-sky-600',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব ডকুমেন্টারি দেখুন' },
+                    { id: 'dc-science', label: 'ডিস্কভারি ও সাইন্স' },
+                    { id: 'dc-animal', label: 'অ্যানিমেল ও নেচার' }
+                ]
+            },
+            {
+                id: 'movies',
+                label: 'ইংরেজি মুভি',
+                icon: 'fa-film',
+                gradient: 'from-purple-500 to-indigo-600',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব ইংরেজি মুভি দেখুন' },
+                    { id: 'en-action', label: 'হলিউড অ্যাকশন ও হিট' },
+                    { id: 'en-classic', label: 'ক্লাসিক ও ড্রামা' }
+                ]
+            },
+            {
+                id: 'pakistan',
+                label: 'পাকিস্তানী',
+                icon: 'fa-star-and-crescent',
+                gradient: 'from-green-600 to-emerald-700',
+                type: 'dropdown',
+                subCategories: [
+                    { id: 'all', label: 'সব পাকিস্তানী দেখুন' },
+                    { id: 'pk-ent', label: 'ড্রামা ও বিনোদন' },
+                    { id: 'pk-news', label: 'নিউজ' }
+                ]
+            },
+            {
+                id: 'imported',
+                label: 'ইমপোর্টেড',
+                icon: 'fa-file-import',
+                gradient: 'from-indigo-500 to-violet-600',
+                type: 'direct'
+            },
+            {
+                id: 'favorites',
+                label: 'পছন্দের (★)',
+                icon: 'fa-star',
+                gradient: 'from-rose-500 to-pink-600',
+                type: 'direct'
+            }
+        ];
+
+        /* =========================================================
+           3. COMPLETE CHANNEL DATABASE (93+ CHANNELS, 100% MATCHING IDs)
+           ========================================================= */
+        const DEFAULT_CHANNELS = [
+            // --- বাংলাদেশ (bd) ---
+            // bd-news (6)
+            { id: 'bd-somoy', name: 'Somoy TV (সময় টিভি)', category: 'bd', subCategory: 'bd-news', subLabel: 'নিউজ', badge: 'SMY', color: '#dc2626', url: STREAM_SOURCES.news },
+            { id: 'bd-jamuna', name: 'Jamuna TV (যমুনা টিভি)', category: 'bd', subCategory: 'bd-news', subLabel: 'নিউজ', badge: 'JMN', color: '#0284c7', url: STREAM_SOURCES.news },
+            { id: 'bd-ind', name: 'Independent TV', category: 'bd', subCategory: 'bd-news', subLabel: 'নিউজ', badge: 'IND', color: '#1d4ed8', url: STREAM_SOURCES.news },
+            { id: 'bd-71', name: 'Ekattor TV (একাত্তর)', category: 'bd', subCategory: 'bd-news', subLabel: 'নিউজ', badge: '71', color: '#b91c1c', url: STREAM_SOURCES.news },
+            { id: 'bd-dbc', name: 'DBC News', category: 'bd', subCategory: 'bd-news', subLabel: 'নিউজ', badge: 'DBC', color: '#0369a1', url: STREAM_SOURCES.news },
+            { id: 'bd-news24', name: 'News24', category: 'bd', subCategory: 'bd-news', subLabel: 'নিউজ', badge: 'N24', color: '#2563eb', url: STREAM_SOURCES.news },
+            // bd-ent (10)
+            { id: 'bd-btv', name: 'BTV National (বিটিভি)', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'BTV', color: '#006A4E', url: STREAM_SOURCES.mux },
+            { id: 'bd-btvw', name: 'BTV World', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'BTW', color: '#059669', url: STREAM_SOURCES.mux },
+            { id: 'bd-chi', name: 'Channel i (চ্যানেল আই)', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'CH-i', color: '#e11d48', url: STREAM_SOURCES.mux },
+            { id: 'bd-atn', name: 'ATN Bangla', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'ATN', color: '#0f766e', url: STREAM_SOURCES.mux },
+            { id: 'bd-ntv', name: 'NTV (এনটিভি)', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'NTV', color: '#16a34a', url: STREAM_SOURCES.mux },
+            { id: 'bd-rtv', name: 'RTV (আরটিভি)', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'RTV', color: '#ea580c', url: STREAM_SOURCES.mux },
+            { id: 'bd-bv', name: 'BanglaVision', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'BV', color: '#7c3aed', url: STREAM_SOURCES.mux },
+            { id: 'bd-maasranga', name: 'Maasranga TV', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'MSR', color: '#0ea5e9', url: STREAM_SOURCES.mux },
+            { id: 'bd-desh', name: 'Desh TV', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'DSH', color: '#10b981', url: STREAM_SOURCES.mux },
+            { id: 'bd-boishakhi', name: 'Boishakhi TV', category: 'bd', subCategory: 'bd-ent', subLabel: 'বিনোদন', badge: 'BSK', color: '#d97706', url: STREAM_SOURCES.mux },
+            // bd-music (4)
+            { id: 'bd-gaan', name: 'Gaan Bangla', category: 'bd', subCategory: 'bd-music', subLabel: 'মুভি ও মিউজিক', badge: 'GB', color: '#ec4899', url: STREAM_SOURCES.sintel },
+            { id: 'bd-bijoy', name: 'Bijoy TV', category: 'bd', subCategory: 'bd-music', subLabel: 'মুভি ও মিউজিক', badge: 'BJY', color: '#dc2626', url: STREAM_SOURCES.sintel },
+            { id: 'bd-ananda', name: 'Ananda TV', category: 'bd', subCategory: 'bd-music', subLabel: 'মুভি ও মিউজিক', badge: 'AND', color: '#f59e0b', url: STREAM_SOURCES.sintel },
+            { id: 'bd-ch9', name: 'Channel 9', category: 'bd', subCategory: 'bd-music', subLabel: 'মুভি ও মিউজিক', badge: 'CH9', color: '#0284c7', url: STREAM_SOURCES.sintel },
+            // bd-islamic (3)
+            { id: 'bd-peace', name: 'Peace TV Bangla', category: 'bd', subCategory: 'bd-islamic', subLabel: 'ইসলামিক', badge: 'PTV', color: '#15803d', url: STREAM_SOURCES.apple },
+            { id: 'bd-madani', name: 'Madani Channel Bangla', category: 'bd', subCategory: 'bd-islamic', subLabel: 'ইসলামিক', badge: 'MDN', color: '#047857', url: STREAM_SOURCES.apple },
+            { id: 'bd-sangsad', name: 'Sangsad TV', category: 'bd', subCategory: 'bd-islamic', subLabel: 'অন্যান্য', badge: 'SNG', color: '#0f766e', url: STREAM_SOURCES.apple },
+
+            // --- হিন্দি (hindi) ---
+            // hi-ent (6)
+            { id: 'hi-starplus', name: 'Star Plus', category: 'hindi', subCategory: 'hi-ent', subLabel: 'বিনোদন ও সিরিয়াল', badge: 'S+', color: '#e11d48', url: STREAM_SOURCES.mux },
+            { id: 'hi-sony', name: 'Sony Entertainment TV', category: 'hindi', subCategory: 'hi-ent', subLabel: 'বিনোদন ও সিরিয়াল', badge: 'SET', color: '#0284c7', url: STREAM_SOURCES.mux },
+            { id: 'hi-zeetv', name: 'Zee TV', category: 'hindi', subCategory: 'hi-ent', subLabel: 'বিনোদন ও সিরিয়াল', badge: 'ZEE', color: '#6d28d9', url: STREAM_SOURCES.mux },
+            { id: 'hi-colors', name: 'Colors TV', category: 'hindi', subCategory: 'hi-ent', subLabel: 'বিনোদন ও সিরিয়াল', badge: 'CLR', color: '#ea580c', url: STREAM_SOURCES.mux },
+            { id: 'hi-sab', name: 'Sony SAB', category: 'hindi', subCategory: 'hi-ent', subLabel: 'বিনোদন ও সিরিয়াল', badge: 'SAB', color: '#d97706', url: STREAM_SOURCES.mux },
+            { id: 'hi-andtv', name: '&TV', category: 'hindi', subCategory: 'hi-ent', subLabel: 'বিনোদন ও সিরিয়াল', badge: '&TV', color: '#db2777', url: STREAM_SOURCES.mux },
+            // hi-movies (5)
+            { id: 'hi-stargold', name: 'Star Gold', category: 'hindi', subCategory: 'hi-movies', subLabel: 'হিন্দি মুভি', badge: 'SG', color: '#ca8a04', url: STREAM_SOURCES.sintel },
+            { id: 'hi-sonymax', name: 'Sony MAX', category: 'hindi', subCategory: 'hi-movies', subLabel: 'হিন্দি মুভি', badge: 'MAX', color: '#2563eb', url: STREAM_SOURCES.sintel },
+            { id: 'hi-zeecinema', name: 'Zee Cinema', category: 'hindi', subCategory: 'hi-movies', subLabel: 'হিন্দি মুভি', badge: 'ZC', color: '#dc2626', url: STREAM_SOURCES.sintel },
+            { id: 'hi-cineplex', name: 'Colors Cineplex', category: 'hindi', subCategory: 'hi-movies', subLabel: 'হিন্দি মুভি', badge: 'CC', color: '#ea580c', url: STREAM_SOURCES.sintel },
+            { id: 'hi-b4um', name: 'B4U Movies', category: 'hindi', subCategory: 'hi-movies', subLabel: 'হিন্দি মুভি', badge: 'B4U', color: '#b91c1c', url: STREAM_SOURCES.sintel },
+            // hi-news (5)
+            { id: 'hi-aajtak', name: 'Aaj Tak', category: 'hindi', subCategory: 'hi-news', subLabel: 'হিন্দি নিউজ', badge: 'AT', color: '#b91c1c', url: STREAM_SOURCES.news },
+            { id: 'hi-abp', name: 'ABP News', category: 'hindi', subCategory: 'hi-news', subLabel: 'হিন্দি নিউজ', badge: 'ABP', color: '#dc2626', url: STREAM_SOURCES.news },
+            { id: 'hi-zeenews', name: 'Zee News', category: 'hindi', subCategory: 'hi-news', subLabel: 'হিন্দি নিউজ', badge: 'ZN', color: '#991b1b', url: STREAM_SOURCES.news },
+            { id: 'hi-indiatv', name: 'India TV', category: 'hindi', subCategory: 'hi-news', subLabel: 'হিন্দি নিউজ', badge: 'ITV', color: '#1d4ed8', url: STREAM_SOURCES.news },
+            { id: 'hi-ndtv', name: 'NDTV India', category: 'hindi', subCategory: 'hi-news', subLabel: 'হিন্দি নিউজ', badge: 'NDTV', color: '#0f172a', url: STREAM_SOURCES.news },
+            // hi-music (4)
+            { id: 'hi-9xm', name: '9XM', category: 'hindi', subCategory: 'hi-music', subLabel: 'মিউজিক', badge: '9XM', color: '#ec4899', url: STREAM_SOURCES.apple },
+            { id: 'hi-b4umu', name: 'B4U Music', category: 'hindi', subCategory: 'hi-music', subLabel: 'মিউজিক', badge: 'B4M', color: '#f97316', url: STREAM_SOURCES.apple },
+            { id: 'hi-mastiii', name: 'Mastiii', category: 'hindi', subCategory: 'hi-music', subLabel: 'মিউজিক', badge: 'MST', color: '#eab308', url: STREAM_SOURCES.apple },
+            { id: 'hi-zing', name: 'Zing', category: 'hindi', subCategory: 'hi-music', subLabel: 'মিউজিক', badge: 'ZNG', color: '#7c3aed', url: STREAM_SOURCES.apple },
+
+            // --- খেলাধুলা (sports) ---
+            // sp-cricket (6)
+            { id: 'sp-tsports', name: 'T Sports', category: 'sports', subCategory: 'sp-cricket', subLabel: 'ক্রিকেট লাইভ', badge: 'TS', color: '#dc2626', url: STREAM_SOURCES.mux },
+            { id: 'sp-gtv', name: 'GTV (Gazi TV)', category: 'sports', subCategory: 'sp-cricket', subLabel: 'ক্রিকেট লাইভ', badge: 'GTV', color: '#0284c7', url: STREAM_SOURCES.mux },
+            { id: 'sp-ss1', name: 'Star Sports 1', category: 'sports', subCategory: 'sp-cricket', subLabel: 'ক্রিকেট লাইভ', badge: 'SS1', color: '#0369a1', url: STREAM_SOURCES.mux },
+            { id: 'sp-ss1h', name: 'Star Sports 1 Hindi', category: 'sports', subCategory: 'sp-cricket', subLabel: 'ক্রিকেট লাইভ', badge: 'SSH', color: '#ea580c', url: STREAM_SOURCES.mux },
+            { id: 'sp-willow', name: 'Willow Cricket', category: 'sports', subCategory: 'sp-cricket', subLabel: 'ক্রিকেট লাইভ', badge: 'WLW', color: '#059669', url: STREAM_SOURCES.mux },
+            { id: 'sp-ptvs', name: 'PTV Sports', category: 'sports', subCategory: 'sp-cricket', subLabel: 'ক্রিকেট লাইভ', badge: 'PTV', color: '#15803d', url: STREAM_SOURCES.mux },
+            // sp-football (4)
+            { id: 'sp-ten2', name: 'Sony Sports Ten 2', category: 'sports', subCategory: 'sp-football', subLabel: 'ফুটবল লাইভ', badge: 'T2', color: '#4f46e5', url: STREAM_SOURCES.apple },
+            { id: 'sp-bein', name: 'BeIN Sports', category: 'sports', subCategory: 'sp-football', subLabel: 'ফুটবল লাইভ', badge: 'beIN', color: '#6d28d9', url: STREAM_SOURCES.apple },
+            { id: 'sp-euro', name: 'Eurosport', category: 'sports', subCategory: 'sp-football', subLabel: 'ফুটবল লাইভ', badge: 'EUR', color: '#0369a1', url: STREAM_SOURCES.apple },
+            { id: 'sp-fifa', name: 'FIFA+ Live', category: 'sports', subCategory: 'sp-football', subLabel: 'ফুটবল লাইভ', badge: 'FIFA', color: '#0f172a', url: STREAM_SOURCES.apple },
+            // sp-other (4)
+            { id: 'sp-select1', name: 'Star Sports Select 1', category: 'sports', subCategory: 'sp-other', subLabel: 'অন্যান্য স্পোর্টস', badge: 'SEL1', color: '#0284c7', url: STREAM_SOURCES.redbull },
+            { id: 'sp-ten1', name: 'Sony Sports Ten 1', category: 'sports', subCategory: 'sp-other', subLabel: 'অন্যান্য স্পোর্টস', badge: 'T1', color: '#2563eb', url: STREAM_SOURCES.redbull },
+            { id: 'sp-tensports', name: 'Ten Sports', category: 'sports', subCategory: 'sp-other', subLabel: 'অন্যান্য স্পোর্টস', badge: 'TEN', color: '#0d9488', url: STREAM_SOURCES.redbull },
+            { id: 'sp-redbull', name: 'Red Bull TV', category: 'sports', subCategory: 'sp-other', subLabel: 'অন্যান্য স্পোর্টস', badge: 'RB', color: '#e11d48', url: STREAM_SOURCES.redbull },
+
+            // --- কার্টুন (cartoon) ---
+            // ct-bangla (4)
+            { id: 'ct-duronto', name: 'Duronto TV (দুরন্ত)', category: 'cartoon', subCategory: 'ct-bangla', subLabel: 'বাংলা কার্টুন', badge: 'DRT', color: '#16a34a', url: STREAM_SOURCES.mux },
+            { id: 'ct-cnb', name: 'Cartoon Network Bangla', category: 'cartoon', subCategory: 'ct-bangla', subLabel: 'বাংলা কার্টুন', badge: 'CN-B', color: '#0f172a', url: STREAM_SOURCES.mux },
+            { id: 'ct-pogob', name: 'Pogo Bangla', category: 'cartoon', subCategory: 'ct-bangla', subLabel: 'বাংলা কার্টুন', badge: 'PG-B', color: '#ec4899', url: STREAM_SOURCES.mux },
+            { id: 'ct-gopal', name: 'Gopal Bhar Live', category: 'cartoon', subCategory: 'ct-bangla', subLabel: 'বাংলা কার্টুন', badge: 'GPL', color: '#f59e0b', url: STREAM_SOURCES.mux },
+            // ct-hindi (5)
+            { id: 'ct-sonic', name: 'Sonic Nickelodeon', category: 'cartoon', subCategory: 'ct-hindi', subLabel: 'হিন্দি কার্টুন', badge: 'SNC', color: '#7c3aed', url: STREAM_SOURCES.mux },
+            { id: 'ct-hungama', name: 'Hungama TV', category: 'cartoon', subCategory: 'ct-hindi', subLabel: 'হিন্দি কার্টুন', badge: 'HNG', color: '#eab308', url: STREAM_SOURCES.mux },
+            { id: 'ct-nick', name: 'Nick Hindi', category: 'cartoon', subCategory: 'ct-hindi', subLabel: 'হিন্দি কার্টুন', badge: 'NCK', color: '#f97316', url: STREAM_SOURCES.mux },
+            { id: 'ct-disneyh', name: 'Disney Channel Hindi', category: 'cartoon', subCategory: 'ct-hindi', subLabel: 'হিন্দি কার্টুন', badge: 'DSH', color: '#2563eb', url: STREAM_SOURCES.mux },
+            { id: 'ct-yay', name: 'Sony YAY!', category: 'cartoon', subCategory: 'ct-hindi', subLabel: 'হিন্দি কার্টুন', badge: 'YAY', color: '#10b981', url: STREAM_SOURCES.mux },
+            // ct-english (4)
+            { id: 'ct-cnhd', name: 'Cartoon Network HD', category: 'cartoon', subCategory: 'ct-english', subLabel: 'ইংরেজি কার্টুন', badge: 'CN', color: '#1e293b', url: STREAM_SOURCES.mux },
+            { id: 'ct-disneyxd', name: 'Disney XD', category: 'cartoon', subCategory: 'ct-english', subLabel: 'ইংরেজি কার্টুন', badge: 'DXD', color: '#059669', url: STREAM_SOURCES.mux },
+            { id: 'ct-boom', name: 'Boomerang', category: 'cartoon', subCategory: 'ct-english', subLabel: 'ইংরেজি কার্টুন', badge: 'BMG', color: '#0ea5e9', url: STREAM_SOURCES.mux },
+            { id: 'ct-pbs', name: 'PBS Kids', category: 'cartoon', subCategory: 'ct-english', subLabel: 'ইংরেজি কার্টুন', badge: 'PBS', color: '#16a34a', url: STREAM_SOURCES.mux },
+
+            // --- ডিস্কভারি ও অ্যানিমেল (discovery) ---
+            // dc-science (5)
+            { id: 'dc-disc', name: 'Discovery Channel', category: 'discovery', subCategory: 'dc-science', subLabel: 'ডিস্কভারি ও সাইন্স', badge: 'DSC', color: '#0369a1', url: STREAM_SOURCES.sintel },
+            { id: 'dc-sci', name: 'Discovery Science', category: 'discovery', subCategory: 'dc-science', subLabel: 'ডিস্কভারি ও সাইন্স', badge: 'SCI', color: '#ea580c', url: STREAM_SOURCES.sintel },
+            { id: 'dc-natgeo', name: 'National Geographic', category: 'discovery', subCategory: 'dc-science', subLabel: 'ডিস্কভারি ও সাইন্স', badge: 'NAT', color: '#eab308', url: STREAM_SOURCES.sintel },
+            { id: 'dc-hist', name: 'History TV18', category: 'discovery', subCategory: 'dc-science', subLabel: 'ডিস্কভারি ও সাইন্স', badge: 'HST', color: '#b45309', url: STREAM_SOURCES.sintel },
+            { id: 'dc-nasa', name: 'NASA TV', category: 'discovery', subCategory: 'dc-science', subLabel: 'ডিস্কভারি ও সাইন্স', badge: 'NASA', color: '#1d4ed8', url: STREAM_SOURCES.apple },
+            // dc-animal (4)
+            { id: 'dc-ap', name: 'Animal Planet', category: 'discovery', subCategory: 'dc-animal', subLabel: 'অ্যানিমেল ও নেচার', badge: 'AP', color: '#16a34a', url: STREAM_SOURCES.mux },
+            { id: 'dc-ngw', name: 'Nat Geo Wild', category: 'discovery', subCategory: 'dc-animal', subLabel: 'অ্যানিমেল ও নেচার', badge: 'NGW', color: '#ca8a04', url: STREAM_SOURCES.mux },
+            { id: 'dc-turbo', name: 'Discovery Turbo', category: 'discovery', subCategory: 'dc-animal', subLabel: 'অ্যানিমেল ও নেচার', badge: 'TRB', color: '#dc2626', url: STREAM_SOURCES.mux },
+            { id: 'dc-love', name: 'Love Nature', category: 'discovery', subCategory: 'dc-animal', subLabel: 'অ্যানিমেল ও নেচার', badge: 'LN', color: '#059669', url: STREAM_SOURCES.mux },
+
+            // --- ইংরেজি মুভি (movies) ---
+            // en-action (5)
+            { id: 'mv-hbo', name: 'HBO', category: 'movies', subCategory: 'en-action', subLabel: 'হলিউড অ্যাকশন ও হিট', badge: 'HBO', color: '#1e293b', url: STREAM_SOURCES.sintel },
+            { id: 'mv-starm', name: 'Star Movies', category: 'movies', subCategory: 'en-action', subLabel: 'হলিউড অ্যাকশন ও হিট', badge: 'SM', color: '#0284c7', url: STREAM_SOURCES.sintel },
+            { id: 'mv-pix', name: 'Sony PIX', category: 'movies', subCategory: 'en-action', subLabel: 'হলিউড অ্যাকশন ও হিট', badge: 'PIX', color: '#059669', url: STREAM_SOURCES.sintel },
+            { id: 'mv-mnow', name: 'Movies Now', category: 'movies', subCategory: 'en-action', subLabel: 'হলিউড অ্যাকশন ও হিট', badge: 'MN', color: '#d97706', url: STREAM_SOURCES.sintel },
+            { id: 'mv-axn', name: 'AXN', category: 'movies', subCategory: 'en-action', subLabel: 'হলিউড অ্যাকশন ও হিট', badge: 'AXN', color: '#dc2626', url: STREAM_SOURCES.sintel },
+            // en-classic (4)
+            { id: 'mv-warner', name: 'Warner TV', category: 'movies', subCategory: 'en-classic', subLabel: 'ক্লাসিক ও ড্রামা', badge: 'WTV', color: '#1d4ed8', url: STREAM_SOURCES.apple },
+            { id: 'mv-para', name: 'Paramount Network', category: 'movies', subCategory: 'en-classic', subLabel: 'ক্লাসিক ও ড্রামা', badge: 'PRM', color: '#0369a1', url: STREAM_SOURCES.apple },
+            { id: 'mv-amc', name: 'AMC', category: 'movies', subCategory: 'en-classic', subLabel: 'ক্লাসিক ও ড্রামা', badge: 'AMC', color: '#0f172a', url: STREAM_SOURCES.apple },
+            { id: 'mv-plex', name: 'Plex Movies', category: 'movies', subCategory: 'en-classic', subLabel: 'ক্লাসিক ও ড্রামা', badge: 'PLX', color: '#eab308', url: STREAM_SOURCES.apple },
+
+            // --- পাকিস্তানী (pakistan) ---
+            // pk-ent (4)
+            { id: 'pk-hum', name: 'Hum TV', category: 'pakistan', subCategory: 'pk-ent', subLabel: 'ড্রামা ও বিনোদন', badge: 'HUM', color: '#db2777', url: STREAM_SOURCES.mux },
+            { id: 'pk-ary', name: 'ARY Digital', category: 'pakistan', subCategory: 'pk-ent', subLabel: 'ড্রামা ও বিনোদন', badge: 'ARY', color: '#d97706', url: STREAM_SOURCES.mux },
+            { id: 'pk-geo', name: 'Geo Entertainment', category: 'pakistan', subCategory: 'pk-ent', subLabel: 'ড্রামা ও বিনোদন', badge: 'GEO', color: '#ea580c', url: STREAM_SOURCES.mux },
+            { id: 'pk-green', name: 'Green Entertainment', category: 'pakistan', subCategory: 'pk-ent', subLabel: 'ড্রামা ও বিনোদন', badge: 'GRN', color: '#16a34a', url: STREAM_SOURCES.mux },
+            // pk-news (4)
+            { id: 'pk-geon', name: 'Geo News', category: 'pakistan', subCategory: 'pk-news', subLabel: 'নিউজ', badge: 'GN', color: '#0369a1', url: STREAM_SOURCES.news },
+            { id: 'pk-aryn', name: 'ARY News', category: 'pakistan', subCategory: 'pk-news', subLabel: 'নিউজ', badge: 'AN', color: '#b91c1c', url: STREAM_SOURCES.news },
+            { id: 'pk-samaa', name: 'Samaa TV', category: 'pakistan', subCategory: 'pk-news', subLabel: 'নিউজ', badge: 'SMA', color: '#0284c7', url: STREAM_SOURCES.news },
+            { id: 'pk-expn', name: 'Express News', category: 'pakistan', subCategory: 'pk-news', subLabel: 'নিউজ', badge: 'EXP', color: '#dc2626', url: STREAM_SOURCES.news }
+        ];
+
+        /* =========================================================
+           4. APPLICATION STATE
+           ========================================================= */
+        const STORAGE_KEY_CHANNELS = 'gs_live_tv_channels_v3';
+        const STORAGE_KEY_FAVS = 'gs_live_tv_favs_v3';
+
+        let channels = [];
+        let favorites = [];
+        let activeCategory = 'all';
+        let activeSubCategory = 'all';
+        let openDropdownId = null;
+        let expandedSubCatId = null; // Tracks which sub-category accordion is expanded inside open dropdown
+        let searchQuery = '';
+        let currentChannel = null;
+        let hlsInstance = null;
+        let deferredPrompt = null;
+
+        /* =========================================================
+           5. INITIALIZATION
+           ========================================================= */
+        function initApp() {
+            try {
+                favorites = JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || '[]');
+            } catch (e) {
+                favorites = [];
+            }
+
+            try {
+                const savedChannels = localStorage.getItem(STORAGE_KEY_CHANNELS);
+                if (savedChannels) {
+                    const parsed = JSON.parse(savedChannels);
+                    channels = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...DEFAULT_CHANNELS];
+                } else {
+                    channels = [...DEFAULT_CHANNELS];
+                }
+            } catch (e) {
+                channels = [...DEFAULT_CHANNELS];
+            }
+
+            setupDynamicPwaManifest();
+            populateSubCategorySelect();
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            updateTotalCount();
+
+            if (channels.length > 0) {
+                playChannel(channels[0], false);
+            }
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (openDropdownId && !e.target.closest('.dropdown-wrapper')) {
+                    closeAllDropdowns();
+                }
+            });
+
+            setupDragAndDrop();
+            setupKeyboardDpadNavigation();
+        }
+
+        /* =========================================================
+           6. TWO-LEVEL NESTED DROPDOWN CATEGORY NAVIGATION
+           ========================================================= */
+        function getChannelsForSubCategory(catId, subId) {
+            return channels.filter(ch => {
+                if (ch.category !== catId) return false;
+                if (subId === 'all') return true;
+                return ch.subCategory === subId;
+            });
+        }
+
+        function renderCategoryDropdownBar() {
+            const bar = document.getElementById('categoryDropdownBar');
+            bar.innerHTML = NAV_CATEGORIES.map(cat => {
+                const isActive = activeCategory === cat.id;
+                const isOpen = openDropdownId === cat.id;
+
+                if (cat.type === 'direct') {
+                    let count = channels.length;
+                    if (cat.id === 'favorites') count = favorites.length;
+                    else if (cat.id === 'imported') count = channels.filter(c => c.isImported).length;
+
+                    return `
+                        <button onclick="selectCategoryFilter('${cat.id}', 'all')" tabindex="0"
+                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition shadow-sm ${
+                                isActive
+                                    ? `bg-gradient-to-r ${cat.gradient} text-white shadow-md`
+                                    : 'bg-white text-slate-800 border border-sky-200 hover:bg-sky-50'
+                            }">
+                            <i class="fa-solid ${cat.icon}"></i>
+                            <span>${cat.label}</span>
+                            <span class="px-1.5 py-0.5 rounded-full text-[10px] ${isActive ? 'bg-white/25 text-white' : 'bg-sky-100 text-sky-800'}">${count}</span>
+                        </button>
+                    `;
+                }
+
+                // Two-Level Nested Dropdown Menu Items
+                const menuItemsHtml = cat.subCategories.map(sub => {
+                    const subChannels = getChannelsForSubCategory(cat.id, sub.id);
+                    const count = subChannels.length;
+                    const isSubActive = isActive && activeSubCategory === sub.id;
+                    const isExpanded = isOpen && expandedSubCatId === sub.id;
+
+                    // Nested Scrollable Channel List inside the Sub-Category Accordion
+                    const nestedListHtml = isExpanded ? `
+                        <div class="mt-1 mb-1.5 ml-2 pl-2 border-l-2 border-sky-300 space-y-1 max-h-56 overflow-y-auto custom-scroll pr-1">
+                            ${subChannels.length > 0 ? subChannels.map(ch => {
+                                const isPlaying = currentChannel && currentChannel.id === ch.id;
+                                return `
+                                    <button type="button" tabindex="0"
+                                        onclick="playChannelFromDropdown('${ch.id}', event)"
+                                        class="nested-ch-item w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left transition ${
+                                            isPlaying
+                                                ? 'bg-sky-600 text-white shadow-sm'
+                                                : 'bg-sky-50/70 hover:bg-sky-100 text-slate-800'
+                                        }">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white font-extrabold text-[9px] flex-shrink-0 shadow-sm"
+                                                  style="background: ${ch.color || '#0284c7'}">
+                                                ${ch.badge || ch.name.slice(0, 2).toUpperCase()}
+                                            </span>
+                                            <span class="text-xs font-bold truncate">${ch.name}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                                            <span class="w-1.5 h-1.5 rounded-full ${isPlaying ? 'bg-white' : 'bg-red-500'} live-dot"></span>
+                                            <i class="fa-solid fa-play text-[10px] ${isPlaying ? 'text-white' : 'text-sky-600'}"></i>
+                                        </div>
+                                    </button>
+                                `;
+                            }).join('') : `
+                                <p class="text-[11px] text-slate-500 px-2 py-1">এই সাব-ক্যাটাগরিতে কোনো চ্যানেল নেই।</p>
+                            `}
+                        </div>
+                    ` : '';
+
+                    return `
+                        <div class="subcat-accordion-block">
+                            <button type="button" tabindex="0" role="menuitem"
+                                data-cat="${cat.id}" data-sub="${sub.id}"
+                                onclick="toggleSubCategoryInDropdown('${cat.id}', '${sub.id}', event)"
+                                class="dropdown-item w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-xs sm:text-sm font-bold rounded-xl transition ${
+                                    isSubActive || isExpanded
+                                        ? 'bg-sky-100 text-sky-900'
+                                        : 'text-slate-700 hover:bg-sky-50 hover:text-sky-800'
+                                }">
+                                <span class="flex items-center gap-2 min-w-0">
+                                    <i class="fa-solid ${isExpanded ? 'fa-chevron-down text-sky-600' : 'fa-chevron-right text-sky-400'} text-[11px] transition-transform"></i>
+                                    <span class="truncate">${sub.label}</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold flex-shrink-0 ${
+                                    isSubActive || isExpanded ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'
+                                }">
+                                    ${count}
+                                </span>
+                            </button>
+                            ${nestedListHtml}
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="dropdown-wrapper relative">
+                        <button type="button" tabindex="0" aria-haspopup="true" aria-expanded="${isOpen}"
+                            id="dropdown-btn-${cat.id}"
+                            onclick="toggleDropdown('${cat.id}', event)"
+                            class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold transition shadow-sm ${
+                                isActive
+                                    ? `bg-gradient-to-r ${cat.gradient} text-white shadow-md`
+                                    : 'bg-white text-slate-800 border border-sky-200 hover:bg-sky-50'
+                            }">
+                            <i class="fa-solid ${cat.icon}"></i>
+                            <span>${cat.label}</span>
+                            <i class="fa-solid fa-caret-down text-xs transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}"></i>
+                        </button>
+
+                        <div id="dropdown-menu-${cat.id}" role="menu"
+                            class="dropdown-menu ${isOpen ? 'block' : 'hidden'} absolute left-0 top-full mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border-2 border-sky-200 p-2 z-50 max-h-[75vh] overflow-y-auto custom-scroll">
+                            ${menuItemsHtml}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleDropdown(catId, event) {
+            if (event) event.stopPropagation();
+            if (openDropdownId === catId) {
+                openDropdownId = null;
+                expandedSubCatId = null;
+            } else {
+                openDropdownId = catId;
+                // Keep currently active sub-category expanded if same category, else default to null
+                expandedSubCatId = (activeCategory === catId) ? activeSubCategory : null;
+            }
+            renderCategoryDropdownBar();
+
+            if (openDropdownId) {
+                setTimeout(() => {
+                    const firstItem = document.querySelector(`#dropdown-menu-${catId} .dropdown-item`);
+                    if (firstItem) firstItem.focus();
+                }, 20);
+            }
+        }
+
+        function toggleSubCategoryInDropdown(catId, subId, event) {
+            if (event) event.stopPropagation();
+
+            // 1. Expand or collapse the nested channel list inside the dropdown
+            if (expandedSubCatId === subId) {
+                expandedSubCatId = null;
+            } else {
+                expandedSubCatId = subId;
+            }
+
+            // 2. Immediately filter the main channel grid & Quick Play below
+            activeCategory = catId;
+            activeSubCategory = subId;
+
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            updateTotalCount();
+
+            // Restore focus to the clicked sub-category button for smooth Google TV remote UX
+            setTimeout(() => {
+                const btn = document.querySelector(`#dropdown-menu-${catId} .dropdown-item[data-sub="${subId}"]`);
+                if (btn) btn.focus();
+            }, 15);
+        }
+
+        function playChannelFromDropdown(channelId, event) {
+            if (event) event.stopPropagation();
+            const ch = channels.find(c => c.id === channelId);
+            if (!ch) return;
+
+            openDropdownId = null;
+            expandedSubCatId = null;
+            renderCategoryDropdownBar();
+            playChannel(ch, true);
+        }
+
+        function closeAllDropdowns(returnFocusToTrigger = false) {
+            const prevId = openDropdownId;
+            openDropdownId = null;
+            expandedSubCatId = null;
+            renderCategoryDropdownBar();
+            if (returnFocusToTrigger && prevId) {
+                const btn = document.getElementById(`dropdown-btn-${prevId}`);
+                if (btn) btn.focus();
+            }
+        }
+
+        function selectCategoryFilter(catId, subId = 'all') {
+            activeCategory = catId;
+            activeSubCategory = subId;
+            openDropdownId = null;
+            expandedSubCatId = null;
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            updateTotalCount();
+        }
+
+        function resetToHome() {
+            activeCategory = 'all';
+            activeSubCategory = 'all';
+            openDropdownId = null;
+            expandedSubCatId = null;
+            searchQuery = '';
+            document.getElementById('desktopSearch').value = '';
+            document.getElementById('mobileSearch').value = '';
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            updateTotalCount();
+        }
+
+        /* =========================================================
+           7. HLS VIDEO PLAYER ENGINE & CONTROLS
+           ========================================================= */
+        function playChannel(channel, scrollToPlayer = true) {
+            if (!channel) return;
+            currentChannel = channel;
+
+            document.getElementById('nowPlayingTitle').textContent = channel.name;
+            const catObj = NAV_CATEGORIES.find(c => c.id === channel.category);
+            document.getElementById('nowPlayingCategory').textContent = `${catObj ? catObj.label : channel.category}${channel.subLabel ? ' • ' + channel.subLabel : ''} • HD Live`;
+            document.getElementById('playerChannelBadge').textContent = channel.name;
+
+            const logoEl = document.getElementById('nowPlayingLogo');
+            logoEl.textContent = channel.badge || channel.name.slice(0, 3).toUpperCase();
+            logoEl.style.background = channel.color || '#0284c7';
+            logoEl.style.color = '#ffffff';
+
+            document.getElementById('serverSelect').value = 'primary';
+            updateFavButtonUI();
+            renderChannels();
+            renderQuickPlay();
+
+            loadStreamUrl(channel.url);
+
+            if (scrollToPlayer) {
+                document.getElementById('playerSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function loadStreamUrl(streamUrl) {
+            const video = document.getElementById('liveVideo');
+            const loader = document.getElementById('playerLoader');
+            const errorOverlay = document.getElementById('playerErrorOverlay');
+
+            errorOverlay.classList.add('hidden');
+            loader.classList.remove('hidden');
+
+            if (hlsInstance) {
+                hlsInstance.destroy();
+                hlsInstance = null;
+            }
+
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(streamUrl)) {
+                video.src = streamUrl;
+                video.addEventListener('loadedmetadata', () => {
+                    loader.classList.add('hidden');
+                    video.play().then(() => updatePlayPauseIcon(false)).catch(() => {});
+                }, { once: true });
+                video.addEventListener('error', () => {
+                    loader.classList.add('hidden');
+                    showPlayerError();
+                }, { once: true });
+                return;
+            }
+
+            if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+                hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true, backBufferLength: 60 });
+                hlsInstance.loadSource(streamUrl);
+                hlsInstance.attachMedia(video);
+
+                hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                    loader.classList.add('hidden');
+                    video.play().then(() => updatePlayPauseIcon(false)).catch(() => {
+                        video.muted = true;
+                        video.play().catch(() => {});
+                    });
+                });
+
+                hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+                    if (data.fatal) {
+                        loader.classList.add('hidden');
+                        showPlayerError();
+                    }
+                });
+            } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                video.src = streamUrl;
+                video.addEventListener('loadedmetadata', () => {
+                    loader.classList.add('hidden');
+                    video.play().catch(() => {});
+                }, { once: true });
+                video.addEventListener('error', () => {
+                    loader.classList.add('hidden');
+                    showPlayerError();
+                }, { once: true });
+            } else {
+                loader.classList.add('hidden');
+                showPlayerError();
+            }
+        }
+
+        function showPlayerError() {
+            const overlay = document.getElementById('playerErrorOverlay');
+            document.getElementById('errorChannelName').textContent =
+                `"${currentChannel ? currentChannel.name : 'এই চ্যানেল'}"-এর স্ট্রিমটি এই মুহূর্তে পাওয়া যাচ্ছে না। ব্যাকআপ স্ট্রিম চালান অথবা নতুন M3U8 লিংক দিন।`;
+            overlay.classList.remove('hidden');
+        }
+
+        function playBackupDemo() {
+            document.getElementById('serverSelect').value = 'backup1';
+            loadStreamUrl(STREAM_SOURCES.mux);
+            showToast('ব্যাকআপ HD স্ট্রিম চালু করা হয়েছে', 'success');
+        }
+
+        function switchServer(val) {
+            if (!currentChannel) return;
+            if (val === 'primary') {
+                loadStreamUrl(currentChannel.url);
+                showToast('সার্ভার ১ (Primary) লোড হচ্ছে...', 'info');
+            } else if (val === 'backup1') {
+                loadStreamUrl(STREAM_SOURCES.mux);
+                showToast('সার্ভার ২ (Backup HD) চালু করা হয়েছে', 'success');
+            } else if (val === 'backup2') {
+                loadStreamUrl(STREAM_SOURCES.apple);
+                showToast('সার্ভার ৩ (Apple HD) চালু করা হয়েছে', 'success');
+            } else if (val === 'backup3') {
+                loadStreamUrl(STREAM_SOURCES.news);
+                showToast('সার্ভার ৪ (Live News) চালু করা হয়েছে', 'success');
+            }
+        }
+
+        function togglePlayPause() {
+            const video = document.getElementById('liveVideo');
+            if (video.paused) {
+                video.play().catch(() => {});
+                updatePlayPauseIcon(false);
+            } else {
+                video.pause();
+                updatePlayPauseIcon(true);
+            }
+        }
+
+        function updatePlayPauseIcon(isPaused) {
+            const icon = document.getElementById('playPauseIcon');
+            if (icon) icon.className = isPaused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+        }
+
+        function toggleMute() {
+            const video = document.getElementById('liveVideo');
+            video.muted = !video.muted;
+            document.getElementById('volumeIcon').className = video.muted ? 'fa-solid fa-volume-xmark text-rose-600' : 'fa-solid fa-volume-high';
+        }
+
+        function reloadCurrentStream() {
+            if (!currentChannel) return;
+            loadStreamUrl(currentChannel.url);
+            showToast('স্ট্রিম পুনরায় লোড হচ্ছে...', 'info');
+        }
+
+        function playNextChannel() {
+            const list = getFilteredChannels();
+            if (list.length === 0) return;
+            const idx = list.findIndex(c => currentChannel && c.id === currentChannel.id);
+            const next = list[(idx + 1) % list.length];
+            playChannel(next, false);
+        }
+
+        function playPrevChannel() {
+            const list = getFilteredChannels();
+            if (list.length === 0) return;
+            const idx = list.findIndex(c => currentChannel && c.id === currentChannel.id);
+            const prev = list[(idx - 1 + list.length) % list.length];
+            playChannel(prev, false);
+        }
+
+        function copyCurrentStreamUrl() {
+            if (!currentChannel || !currentChannel.url) return;
+            const temp = document.createElement('input');
+            temp.value = currentChannel.url;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('স্ট্রিম লিংক কপি হয়েছে!', 'success');
+        }
+
+        function toggleFullscreen() {
+            const video = document.getElementById('liveVideo');
+            if (!document.fullscreenElement) {
+                if (video.requestFullscreen) video.requestFullscreen();
+                else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        /* =========================================================
+           8. FAVORITES MANAGEMENT
+           ========================================================= */
+        function toggleFavorite(id) {
+            const idx = favorites.indexOf(id);
+            if (idx === -1) {
+                favorites.push(id);
+                showToast('পছন্দের তালিকায় যোগ করা হয়েছে ★', 'success');
+            } else {
+                favorites.splice(idx, 1);
+                showToast('পছন্দের তালিকা থেকে সরানো হয়েছে', 'info');
+            }
+            localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify(favorites));
+            updateFavButtonUI();
+            renderCategoryDropdownBar();
+            renderChannels();
+        }
+
+        function toggleCurrentFavorite() {
+            if (currentChannel) toggleFavorite(currentChannel.id);
+        }
+
+        function updateFavButtonUI() {
+            const icon = document.getElementById('favIcon');
+            if (!icon || !currentChannel) return;
+            const isFav = favorites.includes(currentChannel.id);
+            icon.className = isFav ? 'fa-solid fa-star text-amber-500' : 'fa-regular fa-star';
+        }
+
+        /* =========================================================
+           9. FILTERING, CHANNEL GRID & QUICK PLAY RENDERING
+           ========================================================= */
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            document.getElementById('desktopSearch').value = val;
+            document.getElementById('mobileSearch').value = val;
+            renderChannels();
+            renderQuickPlay();
+        }
+
+        function getFilteredChannels() {
+            return channels.filter(ch => {
+                if (activeCategory === 'favorites' && !favorites.includes(ch.id)) return false;
+                if (activeCategory === 'imported' && !ch.isImported) return false;
+                if (activeCategory !== 'all' && activeCategory !== 'favorites' && activeCategory !== 'imported') {
+                    if (ch.category !== activeCategory) return false;
+                    if (activeSubCategory !== 'all' && ch.subCategory !== activeSubCategory) return false;
+                }
+                if (searchQuery) {
+                    const matchName = ch.name.toLowerCase().includes(searchQuery);
+                    const matchCat = ch.category.toLowerCase().includes(searchQuery);
+                    const matchSub = (ch.subLabel || '').toLowerCase().includes(searchQuery);
+                    if (!matchName && !matchCat && !matchSub) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderChannels() {
+            const grid = document.getElementById('channelGrid');
+            const emptyState = document.getElementById('emptyState');
+            const list = getFilteredChannels();
+
+            const catObj = NAV_CATEGORIES.find(c => c.id === activeCategory);
+            document.getElementById('activeFilterTitle').textContent = catObj ? catObj.label : 'সব চ্যানেল';
+            
+            const subBadge = document.getElementById('activeSubBadge');
+            if (catObj && catObj.subCategories && activeSubCategory !== 'all') {
+                const subObj = catObj.subCategories.find(s => s.id === activeSubCategory);
+                subBadge.textContent = subObj ? subObj.label : '';
+                subBadge.classList.remove('hidden');
+            } else {
+                subBadge.classList.add('hidden');
+            }
+
+            document.getElementById('filteredCountBadge').textContent = `${list.length}টি চ্যানেল`;
+            const clearBtn = document.getElementById('clearFilterBtn');
+            if (activeCategory !== 'all' || searchQuery) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            if (list.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = list.map(ch => {
+                const isPlaying = currentChannel && currentChannel.id === ch.id;
+                const isFav = favorites.includes(ch.id);
+
+                return `
+                    <div tabindex="0" role="button" onclick="playChannelById('${ch.id}')" onkeydown="if(event.key==='Enter') playChannelById('${ch.id}')"
+                        class="channel-card glass-card rounded-2xl p-3 cursor-pointer flex flex-col justify-between relative ${isPlaying ? 'active-channel' : ''}">
+                        
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center text-white font-extrabold text-xs shadow-sm flex-shrink-0"
+                                 style="background: ${ch.color || '#0284c7'}">
+                                ${ch.badge || ch.name.slice(0, 3).toUpperCase()}
+                            </div>
+                            <button onclick="event.stopPropagation(); toggleFavorite('${ch.id}')" tabindex="0" aria-label="Favorite"
+                                class="w-7 h-7 rounded-full flex items-center justify-center ${isFav ? 'bg-amber-100 text-amber-500' : 'bg-slate-100 text-slate-400 hover:text-amber-500'} transition">
+                                <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug line-clamp-1">${ch.name}</h3>
+                            <div class="flex items-center justify-between mt-1.5 gap-1">
+                                <span class="inline-flex items-center gap-1 text-[10px] font-bold ${isPlaying ? 'text-sky-600' : 'text-emerald-600'}">
+                                    <span class="w-1.5 h-1.5 rounded-full ${isPlaying ? 'bg-sky-600 live-dot' : 'bg-emerald-500'}"></span>
+                                    ${isPlaying ? 'চলছে...' : 'LIVE'}
+                                </span>
+                                ${ch.subLabel ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-100 text-[9px] font-bold truncate max-w-[95px]">${ch.subLabel}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderQuickPlay() {
+            const container = document.getElementById('quickPlayList');
+            const badge = document.getElementById('quickPlayBadge');
+            let list = [];
+
+            if (activeCategory !== 'all' || searchQuery) {
+                list = getFilteredChannels().slice(0, 12);
+                const catObj = NAV_CATEGORIES.find(c => c.id === activeCategory);
+                badge.textContent = catObj ? catObj.label : 'ফিল্টার';
+            }
+
+            if (list.length === 0) {
+                const popularIds = ['bd-somoy', 'bd-btv', 'sp-tsports', 'hi-starplus', 'ct-duronto', 'dc-ap', 'mv-hbo', 'pk-hum'];
+                list = popularIds.map(id => channels.find(c => c.id === id)).filter(Boolean);
+                if (list.length === 0) list = channels.slice(0, 8);
+                badge.textContent = 'জনপ্রিয়';
+            }
+
+            container.innerHTML = list.map(ch => {
+                const isPlaying = currentChannel && currentChannel.id === ch.id;
+                return `
+                    <button onclick="playChannelById('${ch.id}')" tabindex="0"
+                        class="w-full flex items-center justify-between p-2 rounded-xl border transition text-left ${
+                            isPlaying
+                                ? 'bg-sky-100 border-sky-400 shadow-sm'
+                                : 'bg-white/90 hover:bg-sky-50 border-sky-100'
+                        }">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-[10px] flex-shrink-0 shadow-sm" style="background:${ch.color || '#0284c7'}">
+                                ${ch.badge || 'TV'}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-extrabold text-slate-800 truncate">${ch.name}</p>
+                                <p class="text-[10px] font-semibold text-sky-600 truncate">${ch.subLabel || 'LIVE'}</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid ${isPlaying ? 'fa-volume-high text-emerald-600' : 'fa-circle-play text-sky-500'} text-base flex-shrink-0"></i>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function playChannelById(id) {
+            const ch = channels.find(c => c.id === id);
+            if (ch) playChannel(ch, true);
+        }
+
+        function updateTotalCount() {
+            const countEl = document.getElementById('totalChannelCount');
+            if (countEl) {
+                countEl.textContent = `${channels.length} চ্যানেল`;
+            }
+        }
+
+        /* =========================================================
+           10. UPGRADED M3U IMPORTER, ADVANCED PARSER & CORS FETCHER
+           ========================================================= */
+        function openModal(id) {
+            closeAllDropdowns();
+            if (id === 'm3uModal') {
+                updateModalImportedCount();
+                populateSubCategorySelect();
+            }
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+            if (id === 'm3uModal') {
+                document.getElementById('panelSingle').reset();
+                document.getElementById('editChannelId').value = '';
+                const statusEl = document.getElementById('urlFetchStatus');
+                if (statusEl) statusEl.classList.add('hidden');
+            }
+        }
+
+        function updateModalImportedCount() {
+            const el = document.getElementById('modalImportedCount');
+            if (el) {
+                const count = channels.filter(c => c.isImported).length;
+                el.textContent = `ইমপোর্টেড চ্যানেল: ${count}টি`;
+            }
+        }
+
+        function populateSubCategorySelect() {
+            const catVal = document.getElementById('chCategory').value;
+            const subSelect = document.getElementById('chSubCategory');
+            const catObj = NAV_CATEGORIES.find(c => c.id === catVal);
+            if (!catObj || !catObj.subCategories) return;
+
+            subSelect.innerHTML = catObj.subCategories
+                .filter(s => s.id !== 'all')
+                .map(s => `<option value="${s.id}">${s.label}</option>`)
+                .join('');
+        }
+
+        function switchM3uTab(tab) {
+            const tabs = ['paste', 'file', 'url', 'single'];
+            tabs.forEach(t => {
+                const cap = t.charAt(0).toUpperCase() + t.slice(1);
+                const panel = document.getElementById('panel' + cap);
+                const btn = document.getElementById('tab' + cap);
+                if (!panel || !btn) return;
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'py-2 px-2 rounded-xl text-xs font-bold bg-sky-600 text-white shadow transition';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'py-2 px-2 rounded-xl text-xs font-bold text-sky-800 hover:bg-white transition';
+                }
+            });
+        }
+
+        function openEditCurrentChannel() {
+            if (!currentChannel) return;
+            switchM3uTab('single');
+            document.getElementById('editChannelId').value = currentChannel.id;
+            document.getElementById('chName').value = currentChannel.name;
+            document.getElementById('chCategory').value = currentChannel.category;
+            populateSubCategorySelect();
+            if (currentChannel.subCategory) {
+                document.getElementById('chSubCategory').value = currentChannel.subCategory;
+            }
+            document.getElementById('chLogo').value = currentChannel.badge || '';
+            document.getElementById('chUrl').value = currentChannel.url;
+            openModal('m3uModal');
+        }
+
+        function saveSingleChannel(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editChannelId').value;
+            const name = document.getElementById('chName').value.trim();
+            const category = document.getElementById('chCategory').value;
+            const subSelect = document.getElementById('chSubCategory');
+            const subCategory = subSelect.value;
+            const subLabel = subSelect.options[subSelect.selectedIndex]?.text || 'কাস্টম';
+            const badge = document.getElementById('chLogo').value.trim() || name.slice(0, 3).toUpperCase();
+            const url = document.getElementById('chUrl').value.trim();
+
+            if (editId) {
+                const idx = channels.findIndex(c => c.id === editId);
+                if (idx !== -1) {
+                    channels[idx] = { ...channels[idx], name, category, subCategory, subLabel, badge, url };
+                    playChannel(channels[idx], false);
+                    showToast('চ্যানেল আপডেট করা হয়েছে!', 'success');
+                }
+            } else {
+                const newCh = {
+                    id: 'custom-' + Date.now(),
+                    name,
+                    category,
+                    subCategory,
+                    subLabel,
+                    badge: badge.slice(0, 4),
+                    color: '#0284c7',
+                    url,
+                    isImported: true
+                };
+                channels.unshift(newCh);
+                playChannel(newCh, false);
+                showToast('নতুন চ্যানেল যোগ করা হয়েছে!', 'success');
+            }
+
+            localStorage.setItem(STORAGE_KEY_CHANNELS, JSON.stringify(channels));
+            updateTotalCount();
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            closeModal('m3uModal');
+        }
+
+        function loadSampleM3u() {
+            const sample = `#EXTM3U
+#EXTINF:-1 tvg-name="Al Jazeera English" group-title="News",Al Jazeera English Live
+https://live-hls-web-aje.getaj.net/AJE/01.m3u8
+#EXTINF:-1 tvg-name="Big Buck Bunny HD" group-title="Cartoon",Big Buck Bunny Cartoon HD
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-name="Sintel Action Movie" group-title="Movies",Sintel English Movie HD
+https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8`;
+            document.getElementById('m3uRawText').value = sample;
+            showToast('স্যাম্পল M3U লোড হয়েছে! এখন "ইমপোর্ট করুন" বাটনে ক্লিক করুন।', 'info');
+        }
+
+        function importFromPasteBox() {
+            const raw = document.getElementById('m3uRawText').value;
+            processM3uContent(raw);
+        }
+
+        function setupDragAndDrop() {
+            const zone = document.getElementById('dropZone');
+            if (!zone) return;
+            ['dragenter', 'dragover'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    zone.classList.add('border-emerald-500', 'bg-emerald-50');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('border-emerald-500', 'bg-emerald-50');
+                });
+            });
+            zone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer.files[0];
+                if (file) readM3uFile(file);
+            });
+        }
+
+        function handleLocalM3uFile(event) {
+            const file = event.target.files[0];
+            if (file) readM3uFile(file);
+            event.target.value = '';
+        }
+
+        function readM3uFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const text = e.target.result || '';
+                document.getElementById('m3uRawText').value = text;
+                processM3uContent(text);
+            };
+            reader.onerror = () => showToast('ফাইলটি পড়া যায়নি, আবার চেষ্টা করুন।', 'info');
+            reader.readAsText(file);
+        }
+
+        function fillPresetUrl(url) {
+            document.getElementById('m3uUrlInput').value = url;
+            showToast('লিংক বসানো হয়েছে! এখন "লোড করুন" চাপুন।', 'info');
+        }
+
+        function setUrlStatus(msg, type = 'info') {
+            const box = document.getElementById('urlFetchStatus');
+            if (!box) return;
+            box.classList.remove('hidden', 'bg-sky-50', 'border-sky-200', 'text-sky-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800', 'bg-rose-50', 'border-rose-200', 'text-rose-800');
+            if (type === 'success') box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            else if (type === 'error') box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+            else box.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-800');
+            box.innerHTML = msg;
+        }
+
+        async function fetchM3uFromUrl() {
+            const url = document.getElementById('m3uUrlInput').value.trim();
+            if (!url) return showToast('দয়া করে একটি M3U লিংক দিন', 'info');
+
+            const btn = document.getElementById('urlFetchBtn');
+            btn.disabled = true;
+
+            const attempts = [
+                { label: 'সরাসরি চেষ্টা করা হচ্ছে...', target: url },
+                { label: 'প্রক্সি সার্ভার ১ (AllOrigins) এর মাধ্যমে লোড হচ্ছে...', target: 'https://api.allorigins.win/raw?url=' + encodeURIComponent(url) },
+                { label: 'প্রক্সি সার্ভার ২ (CorsProxy) এর মাধ্যমে লোড হচ্ছে...', target: 'https://corsproxy.io/?' + encodeURIComponent(url) }
+            ];
+
+            let loadedText = '';
+            for (const step of attempts) {
+                try {
+                    setUrlStatus(`<i class="fa-solid fa-spinner fa-spin mr-1.5"></i>${step.label}`, 'info');
+                    const res = await fetch(step.target);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const txt = await res.text();
+                    if (txt && (txt.includes('#EXT') || txt.includes('http://') || txt.includes('https://'))) {
+                        loadedText = txt;
+                        break;
+                    }
+                } catch (e) {
+                    // Try next fallback
+                }
+            }
+
+            btn.disabled = false;
+
+            if (loadedText) {
+                setUrlStatus('<i class="fa-solid fa-circle-check mr-1.5"></i>প্লেলিস্ট লোড হয়েছে! পার্স করা হচ্ছে...', 'success');
+                document.getElementById('m3uRawText').value = loadedText;
+                processM3uContent(loadedText);
+            } else {
+                setUrlStatus(
+                    '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i>লিংকটি সরাসরি লোড করা যায়নি (CORS বা নেটওয়ার্ক ব্লক)। দয়া করে ব্রাউজারে লিংকটি খুলে লেখাগুলো কপি করে <strong>"টেক্সট পেস্ট"</strong> ট্যাবে পেস্ট করুন।',
+                    'error'
+                );
+            }
+        }
+
+        function detectSmartCategory(name, groupTitle, country, language) {
+            const text = `${name} ${groupTitle} ${country} ${language}`.toLowerCase();
+            if (/\b(cricket|football|soccer|sport|sports|espn|bein|star sports|t sports|ptv sports|sony ten|willow|eurosport)\b/.test(text)) {
+                const sub = /football|soccer|bein|fifa|euro/.test(text) ? 'sp-football' : 'sp-cricket';
+                return { category: 'sports', subCategory: sub, subLabel: 'খেলাধুলা', color: '#0d9488' };
+            }
+            if (/\b(cartoon|kids|animation|anime|disney|pogo|nick|hungama|duronto|boomerang|cn)\b/.test(text)) {
+                const sub = /bangla|ben|duronto/.test(text) ? 'ct-bangla' : (/hindi|hin|pogo|hungama/.test(text) ? 'ct-hindi' : 'ct-english');
+                return { category: 'cartoon', subCategory: sub, subLabel: 'কার্টুন', color: '#f59e0b' };
+            }
+            if (/\b(discovery|animal|nat geo|national geographic|wildlife|nature|documentary|science|nasa)\b/.test(text)) {
+                const sub = /animal|wild|nature/.test(text) ? 'dc-animal' : 'dc-science';
+                return { category: 'discovery', subCategory: sub, subLabel: 'ডকুমেন্টারি', color: '#0284c7' };
+            }
+            if (/\b(pakistan|pak|pk|ary|hum tv|geo|samaa|dunya|express)\b/.test(text)) {
+                const sub = /news/.test(text) ? 'pk-news' : 'pk-ent';
+                return { category: 'pakistan', subCategory: sub, subLabel: 'পাকিস্তানী', color: '#15803d' };
+            }
+            if (/\b(bangladesh|bd|bangla|ben|somoy|jamuna|btv|ntv|rtv|atn|ekattor|independent|maasranga|channel i|news24|dbc)\b/.test(text)) {
+                const sub = /news|somoy|jamuna|ekattor|independent|24|dbc/.test(text) ? 'bd-news' : 'bd-ent';
+                return { category: 'bd', subCategory: sub, subLabel: 'বাংলাদেশ', color: '#059669' };
+            }
+            if (/\b(india|hindi|hin|star plus|sony|zee|colors|aaj tak|abp|sab|bollywood)\b/.test(text)) {
+                const sub = /news|aaj|abp|ndtv/.test(text) ? 'hi-news' : (/movie|cinema|gold|max/.test(text) ? 'hi-movies' : 'hi-ent');
+                return { category: 'hindi', subCategory: sub, subLabel: 'হিন্দি', color: '#ea580c' };
+            }
+            if (/\b(movie|movies|cinema|film|hbo|hollywood|action|thriller|pix|warner)\b/.test(text)) {
+                return { category: 'movies', subCategory: 'en-action', subLabel: 'ইংরেজি মুভি', color: '#7c3aed' };
+            }
+            return { category: 'bd', subCategory: 'bd-ent', subLabel: 'M3U ইমপোর্ট', color: '#4f46e5' };
+        }
+
+        function processM3uContent(rawText) {
+            if (!rawText || !rawText.trim()) {
+                return showToast('কোনো M3U টেক্সট বা লিংক পাওয়া যায়নি!', 'info');
+            }
+
+            const cleaned = rawText.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+            const lines = cleaned.split('\n');
+
+            const existingUrls = new Set(channels.map(c => c.url));
+            const newlyParsed = [];
+            let pendingMeta = null;
+
+            const extractAttr = (line, attr) => {
+                const match = line.match(new RegExp(`${attr}\\s*=\\s*"([^"]*)"`, 'i'));
+                return match ? match[1].trim() : '';
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                if (line.toUpperCase().startsWith('#EXTINF:')) {
+                    const tvgName = extractAttr(line, 'tvg-name');
+                    const groupTitle = extractAttr(line, 'group-title');
+                    const tvgCountry = extractAttr(line, 'tvg-country');
+                    const tvgLanguage = extractAttr(line, 'tvg-language');
+                    const commaIdx = line.lastIndexOf(',');
+                    const commaName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : '';
+                    const displayName = commaName || tvgName || 'Live Channel';
+
+                    pendingMeta = { displayName, groupTitle, tvgCountry, tvgLanguage };
+                    continue;
+                }
+
+                if (line.startsWith('#')) continue;
+
+                if (/^https?:\/\//i.test(line)) {
+                    const streamUrl = line;
+                    if (!existingUrls.has(streamUrl)) {
+                        existingUrls.add(streamUrl);
+                        let name = pendingMeta ? pendingMeta.displayName : '';
+                        if (!name) {
+                            try {
+                                const u = new URL(streamUrl);
+                                const parts = u.pathname.split('/').filter(Boolean);
+                                name = (parts[parts.length - 1] || u.hostname).replace(/\.(m3u8|mp4|ts)$/i, '');
+                            } catch (e) {
+                                name = 'Live Stream ' + (newlyParsed.length + 1);
+                            }
+                        }
+
+                        const smart = detectSmartCategory(
+                            name,
+                            pendingMeta ? pendingMeta.groupTitle : '',
+                            pendingMeta ? pendingMeta.tvgCountry : '',
+                            pendingMeta ? pendingMeta.tvgLanguage : ''
+                        );
+
+                        newlyParsed.push({
+                            id: 'imp-' + Date.now() + '-' + newlyParsed.length,
+                            name: name,
+                            category: smart.category,
+                            subCategory: smart.subCategory,
+                            subLabel: pendingMeta && pendingMeta.groupTitle ? pendingMeta.groupTitle : smart.subLabel,
+                            badge: name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 3).toUpperCase() || 'TV',
+                            color: smart.color,
+                            url: streamUrl,
+                            isImported: true
+                        });
+                    }
+                    pendingMeta = null;
+                    if (newlyParsed.length >= 300) break;
+                }
+            }
+
+            if (newlyParsed.length === 0) {
+                return showToast('কোনো নতুন চ্যানেল পাওয়া যায়নি (সব চ্যানেল আগেই যোগ করা আছে বা লিংক সঠিক নয়)।', 'info');
+            }
+
+            channels = [...newlyParsed, ...channels];
+            localStorage.setItem(STORAGE_KEY_CHANNELS, JSON.stringify(channels));
+            updateTotalCount();
+
+            const autoSwitch = document.getElementById('autoSwitchImported');
+            searchQuery = '';
+            document.getElementById('desktopSearch').value = '';
+            document.getElementById('mobileSearch').value = '';
+
+            if (!autoSwitch || autoSwitch.checked) {
+                activeCategory = 'imported';
+                activeSubCategory = 'all';
+            }
+
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            closeModal('m3uModal');
+            showToast(`সফলভাবে ${newlyParsed.length}টি নতুন চ্যানেল যুক্ত হয়েছে!`, 'success');
+        }
+
+        function clearImportedChannels() {
+            const before = channels.length;
+            channels = channels.filter(c => !c.isImported);
+            const removed = before - channels.length;
+            if (removed === 0) {
+                return showToast('মুছে ফেলার মতো কোনো ইমপোর্টেড চ্যানেল নেই।', 'info');
+            }
+            localStorage.setItem(STORAGE_KEY_CHANNELS, JSON.stringify(channels));
+            if (activeCategory === 'imported') activeCategory = 'all';
+            updateTotalCount();
+            updateModalImportedCount();
+            renderCategoryDropdownBar();
+            renderChannels();
+            renderQuickPlay();
+            showToast(`${removed}টি ইমপোর্টেড চ্যানেল মুছে ফেলা হয়েছে।`, 'success');
+        }
+
+        /* =========================================================
+           11. GOOGLE TV / D-PAD KEYBOARD NAVIGATION
+           ========================================================= */
+        function setupKeyboardDpadNavigation() {
+            document.addEventListener('keydown', (e) => {
+                if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                    if (e.key === 'Escape') document.activeElement.blur();
+                    return;
+                }
+
+                if (e.key === 'Escape') {
+                    if (openDropdownId) {
+                        e.preventDefault();
+                        closeAllDropdowns(true);
+                        return;
+                    }
+                    closeModal('m3uModal');
+                    closeModal('pwaModal');
+                    return;
+                }
+
+                // Inside open dropdown: ArrowUp/ArrowDown navigates items, ArrowRight expands sub-category
+                if (openDropdownId) {
+                    const menu = document.getElementById(`dropdown-menu-${openDropdownId}`);
+                    if (menu) {
+                        const items = Array.from(menu.querySelectorAll('.dropdown-item, .nested-ch-item'));
+                        if (e.key === 'ArrowRight' && document.activeElement.classList.contains('dropdown-item')) {
+                            e.preventDefault();
+                            const cat = document.activeElement.getAttribute('data-cat');
+                            const sub = document.activeElement.getAttribute('data-sub');
+                            if (cat && sub) toggleSubCategoryInDropdown(cat, sub);
+                            return;
+                        }
+                        if (items.length > 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                            e.preventDefault();
+                            const curIdx = items.indexOf(document.activeElement);
+                            if (e.key === 'ArrowDown') items[(curIdx + 1) % items.length].focus();
+                            else items[(curIdx - 1 + items.length) % items.length].focus();
+                            return;
+                        }
+                    }
+                }
+
+                // General D-Pad Navigation
+                const focusable = Array.from(document.querySelectorAll('button:not(.hidden), [tabindex="0"]:not(.hidden), a[href]'))
+                    .filter(el => el.offsetParent !== null);
+                const idx = focusable.indexOf(document.activeElement);
+
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const next = focusable[(idx + 1) % focusable.length];
+                    if (next) next.focus();
+                } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const prev = focusable[(idx - 1 + focusable.length) % focusable.length];
+                    if (prev) prev.focus();
+                }
+            });
+        }
+
+        /* =========================================================
+           12. PWA MANIFEST, INSTALL PROMPT & EXPORT
+           ========================================================= */
+        const PWA_MANIFEST_OBJ = {
+            name: "GS Live TV - GS Tech BD",
+            short_name: "GS Live TV",
+            description: "Watch Bangladesh, Hindi, Sports, Discovery, Movies & Cartoon Live TV on Mobile, Google TV & Desktop.",
+            start_url: "./",
+            display: "standalone",
+            background_color: "#e0f7ff",
+            theme_color: "#0284c7",
+            orientation: "any",
+            icons: [
+                {
+                    src: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100"><rect width="120" height="100" rx="20" fill="#ffffff"/><path d="M58 14 C34 10, 12 24, 10 48 C8 70, 26 84, 48 80 C58 78, 64 72, 66 64 L66 48 L44 48 L44 58 L54 58 C52 66, 44 70, 36 68 C25 65, 22 54, 24 44 C27 32, 40 24, 58 26 C64 20, 68 15, 58 14 Z" fill="#003B8E"/><path d="M104 22 L76 22 C66 22, 62 29, 64 38 C66 46, 74 48, 84 50 C92 52, 95 55, 93 60 C91 64, 84 65, 72 65 L68 75 C86 77, 102 72, 105 58 C108 46, 98 41, 86 38 C78 36, 76 34, 78 31 C80 28, 88 28, 100 29 Z" fill="#00A8E8"/><path d="M22 86 C42 94, 58 74, 76 68 C88 64, 100 66, 112 56 C106 78, 88 92, 66 90 C54 89, 44 96, 22 86 Z" fill="#008E46"/><circle cx="84" cy="76" r="8.5" fill="#E61E2A"/></svg>`),
+                    sizes: "512x512",
+                    type: "image/svg+xml",
+                    purpose: "any maskable"
+                }
+            ]
+        };
+
+        function setupDynamicPwaManifest() {
+            const blob = new Blob([JSON.stringify(PWA_MANIFEST_OBJ, null, 2)], { type: 'application/json' });
+            const manifestUrl = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestUrl;
+            document.head.appendChild(link);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        async function handlePwaInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') showToast('GS Live TV ইনস্টল হচ্ছে!', 'success');
+                deferredPrompt = null;
+            } else {
+                openModal('pwaModal');
+            }
+        }
+
+        function downloadPwaFile(type) {
+            let content = type === 'manifest'
+                ? JSON.stringify(PWA_MANIFEST_OBJ, null, 2)
+                : `const CACHE_NAME = 'gs-live-tv-v3';\nself.addEventListener('install', e => { self.skipWaiting(); });\nself.addEventListener('fetch', e => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });`;
+            const filename = type === 'manifest' ? 'manifest.json' : 'sw.js';
+            const blob = new Blob([content], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            showToast(`${filename} ডাউনলোড হয়েছে!`, 'success');
+        }
+
+        function copyEmail() {
+            const temp = document.createElement('input');
+            temp.value = 'tt.physics9899@gmail.com';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('ইমেইল কপি হয়েছে: tt.physics9899@gmail.com', 'success');
+        }
+
+        /* =========================================================
+           13. TOAST HELPER
+           ========================================================= */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-600' : 'bg-sky-700';
+            toast.className = `${bg} text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 transition-all`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
